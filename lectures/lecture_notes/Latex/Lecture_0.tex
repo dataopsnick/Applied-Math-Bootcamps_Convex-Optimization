@@ -1,0 +1,392 @@
+\documentclass[11pt,a4paper]{article}
+
+% Essential packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{color}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{multicol}
+
+% Page setup
+\geometry{margin=1in}
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Course Syllabus}
+\lhead{Duality in Optimization}
+\cfoot{\thepage}
+
+% Custom colors
+\definecolor{darkblue}{rgb}{0,0,0.5}
+\definecolor{darkgreen}{rgb}{0,0.5,0}
+\definecolor{darkred}{rgb}{0.5,0,0}
+\definecolor{courseblue}{rgb}{0.1,0.3,0.7}
+
+% Hyperlink setup
+\hypersetup{
+    colorlinks=true,
+    linkcolor=darkblue,
+    citecolor=darkgreen,
+    urlcolor=darkblue
+}
+
+% Custom commands
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\minimize}{\operatorname{minimize}}
+\newcommand{\subject}{\operatorname{subject\ to}}
+\newcommand{\grad}{\nabla}
+
+% Title styling
+\title{\textbf{\Large Duality in Optimization: A Deep Dive} \\
+       \large Graduate Course in Convex Optimization and Duality Theory \\[0.5em]
+       \normalsize Course Number: MATH/CS/OR 7XX \quad Credits: 3 \quad Semester: Fall 2024}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Instructor:} & Professor [Name] \\
+\textbf{Email:} & [email@university.edu] \\
+\textbf{Office:} & [Building] [Room Number] \\
+\textbf{Office Hours:} & Tuesdays and Thursdays, 2:00-3:30 PM, or by appointment \\
+\textbf{Lecture Time:} & MWF 10:00-10:50 AM \\
+\textbf{Lecture Location:} & [Building] [Room Number] \\
+\textbf{Course Website:} & [LMS/Website URL] \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Course Description}
+
+This course provides a comprehensive introduction to convex optimization and duality theory, bridging fundamental mathematical concepts with modern applications across engineering, economics, machine learning, and data science. Students will develop both theoretical understanding and practical skills in optimization, progressing from classical Lagrangian methods to advanced Fenchel duality theory and contemporary applications.
+
+The course emphasizes the geometric intuition underlying optimization problems while building rigorous mathematical foundations. We explore how duality provides both computational tools and economic insights, revealing deep connections between seemingly disparate optimization problems. Modern applications include support vector machines, signal processing, portfolio optimization, and emerging areas such as quantum computing and blockchain technology.
+
+\section{Prerequisites}
+
+\begin{itemize}
+    \item \textbf{Mathematics:} Multivariable calculus, linear algebra, and mathematical analysis at the undergraduate level
+    \item \textbf{Programming:} Basic proficiency in Python, MATLAB, or Julia (for computational assignments)
+    \item \textbf{Recommended:} Prior exposure to optimization (linear programming) and real analysis helpful but not required
+\end{itemize}
+
+\section{Learning Objectives}
+
+Upon successful completion of this course, students will be able to:
+
+\begin{enumerate}
+    \item \textbf{Theoretical Foundations:}
+    \begin{itemize}
+        \item Apply Lagrange multiplier methods and KKT conditions to solve constrained optimization problems
+        \item Understand and prove fundamental duality theorems (weak and strong duality)
+        \item Work with convex sets, convex functions, and their geometric properties
+        \item Compute and apply conjugate functions and subdifferentials
+    \end{itemize}
+    
+    \item \textbf{Advanced Theory:}
+    \begin{itemize}
+        \item Formulate and solve problems using Fenchel duality theory
+        \item Apply separation theorems and supporting hyperplane theory
+        \item Understand constraint qualifications and their role in optimization
+        \item Work with semidefinite programming and conic optimization
+    \end{itemize}
+    
+    \item \textbf{Applications and Computation:}
+    \begin{itemize}
+        \item Model and solve real-world optimization problems in various domains
+        \item Implement modern optimization algorithms (interior-point, proximal methods)
+        \item Apply duality to machine learning problems (SVM, robust optimization)
+        \item Interpret dual solutions economically and provide sensitivity analysis
+    \end{itemize}
+    
+    \item \textbf{Professional Skills:}
+    \begin{itemize}
+        \item Communicate optimization concepts clearly in written and oral formats
+        \item Use professional optimization software (CVX, CVXPY, JuMP)
+        \item Read and understand current research in optimization
+        \item Apply optimization thinking to novel problem domains
+    \end{itemize}
+\end{enumerate}
+
+\section{Course Structure and Schedule}
+
+\subsection{Weekly Topics}
+
+\begin{longtable}{@{}clp{8cm}@{}}
+\toprule
+\textbf{Week} & \textbf{Lectures} & \textbf{Topics} \\
+\midrule
+\endhead
+
+\textbf{1} & L1-L2 & \textbf{Foundations of Constrained Optimization} \\
+& L1 & Lagrange multipliers, geometric motivation, equality constraints \\
+& L2 & KKT conditions, inequality constraints, complementary slackness \\
+\midrule
+
+\textbf{2} & L3-L4 & \textbf{Lagrangian Duality Theory} \\
+& L3 & Dual function, weak duality, examples (LP, QP) \\
+& L4 & Strong duality, Slater's condition, constraint qualifications \\
+\midrule
+
+\textbf{3} & L5-L6 & \textbf{Convex Analysis Foundations} \\
+& L5 & Convex sets and functions, separation theorems, Jensen's inequality \\
+& L6 & Conjugate functions, subdifferentials, Moreau's theorem \\
+\midrule
+
+\textbf{4} & L7-L8 & \textbf{Fenchel Duality and Modern Applications} \\
+& L7 & Fenchel duality theorem, perturbation theory, computational methods \\
+& L8 & Advanced applications: ML, engineering, finance, emerging technologies \\
+\bottomrule
+\end{longtable}
+
+\subsection{Detailed Learning Progression}
+
+\textbf{Weeks 1-2: Classical Duality}
+Students master fundamental optimization concepts, progressing from basic Lagrange multipliers to the general theory of Lagrangian duality. Emphasis on geometric intuition and economic interpretation.
+
+\textbf{Week 3: Mathematical Foundations}
+Deep dive into convex analysis, providing the mathematical machinery needed for advanced duality theory. Students develop geometric thinking about optimization problems.
+
+\textbf{Week 4: Advanced Theory and Applications}
+Culmination with Fenchel duality as the most general framework, followed by exploration of cutting-edge applications across multiple disciplines.
+
+\section{Assessment and Grading}
+
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Component} & \textbf{Weight} & \textbf{Description} \\
+\midrule
+Problem Sets (4) & 40\% & Weekly problem sets with theoretical and computational problems \\
+Midterm Exam & 25\% & In-class exam covering Weeks 1-2 (Lagrangian duality) \\
+Final Project & 25\% & Research project applying duality to a chosen application area \\
+Class Participation & 10\% & Active participation in lectures and discussions \\
+\midrule
+\textbf{Total} & \textbf{100\%} & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Grading Scale}
+
+\begin{center}
+\begin{tabular}{@{}cc@{}}
+\toprule
+\textbf{Letter Grade} & \textbf{Percentage} \\
+\midrule
+A & 93-100\% \\
+A- & 90-92\% \\
+B+ & 87-89\% \\
+B & 83-86\% \\
+B- & 80-82\% \\
+C+ & 77-79\% \\
+C & 73-76\% \\
+C- & 70-72\% \\
+D & 60-69\% \\
+F & $<$60\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Assessment Details}
+
+\subsection{Problem Sets}
+
+Four problem sets will be assigned, each covering one week of material. Problems include:
+\begin{itemize}
+    \item \textbf{Theoretical problems:} Proofs, derivations, and conceptual understanding
+    \item \textbf{Computational problems:} Implementation of algorithms and numerical experiments
+    \item \textbf{Application problems:} Modeling real-world scenarios using optimization
+\end{itemize}
+
+Problem sets are due at the beginning of class one week after assignment. Late submissions will be penalized 20\% per day.
+
+\subsection{Midterm Exam}
+
+The midterm exam will be held in class during Week 3 and will cover:
+\begin{itemize}
+    \item Lagrange multiplier methods and KKT conditions
+    \item Lagrangian duality theory and applications
+    \item Basic convex analysis concepts
+\end{itemize}
+
+The exam will include both theoretical questions and problem-solving exercises. One 8.5"×11" sheet of handwritten notes is permitted.
+
+\subsection{Final Project}
+
+Students will complete a substantial project applying duality theory to a chosen application area. Projects include:
+
+\begin{itemize}
+    \item \textbf{Literature Review Track:} Comprehensive survey of duality applications in a specific field
+    \item \textbf{Implementation Track:} Development and testing of optimization algorithms
+    \item \textbf{Research Track:} Novel application of duality theory to an unsolved problem
+\end{itemize}
+
+\textbf{Deliverables:}
+\begin{itemize}
+    \item Project proposal (1 page, due Week 2)
+    \item Final report (8-12 pages, due Finals Week)
+    \item Class presentation (15 minutes, during Week 4)
+\end{itemize}
+
+\textbf{Suggested Topics:}
+\begin{multicols}{2}
+\begin{itemize}
+    \item Machine learning applications
+    \item Financial optimization
+    \item Signal processing
+    \item Control theory
+    \item Game theory
+    \item Quantum optimization
+    \item Sustainable energy systems
+    \item Supply chain optimization
+    \item Network optimization
+    \item Biomedical applications
+\end{itemize}
+\end{multicols}
+
+\section{Required and Recommended Texts}
+
+\subsection{Required Textbook}
+\begin{itemize}
+    \item \textbf{Boyd, S. \& Vandenberghe, L.} \textit{Convex Optimization}. Cambridge University Press, 2004. \\
+    Available free online: \url{https://web.stanford.edu/~boyd/cvxbook/}
+\end{itemize}
+
+\subsection{Supplementary References}
+\begin{itemize}
+    \item \textbf{Rockafellar, R.T.} \textit{Convex Analysis}. Princeton University Press, 1970.
+    \item \textbf{Bertsekas, D.P.} \textit{Convex Optimization Theory}. Athena Scientific, 2009.
+    \item \textbf{Borwein, J.M. \& Lewis, A.S.} \textit{Convex Analysis and Nonlinear Optimization}. Springer, 2006.
+    \item \textbf{Ben-Tal, A. \& Nemirovski, A.} \textit{Lectures on Modern Convex Optimization}. SIAM, 2001.
+\end{itemize}
+
+\subsection{Software and Computing}
+\begin{itemize}
+    \item \textbf{CVX:} MATLAB-based modeling system for convex optimization
+    \item \textbf{CVXPY:} Python-embedded modeling language for convex optimization
+    \item \textbf{JuMP.jl:} Julia-based algebraic modeling language
+    \item \textbf{MOSEK/Gurobi:} Commercial optimization solvers (academic licenses available)
+\end{itemize}
+
+\section{Course Policies}
+
+\subsection{Attendance Policy}
+Regular attendance is essential for success in this course. Students are expected to attend all lectures and participate actively in discussions. If you must miss a class due to illness or emergency, please notify the instructor in advance when possible and obtain notes from a classmate.
+
+\subsection{Late Work Policy}
+\begin{itemize}
+    \item \textbf{Problem Sets:} 20\% penalty per day late, not accepted after one week
+    \item \textbf{Project Components:} 10\% penalty per day late
+    \item \textbf{Extensions:} May be granted for documented emergencies or health issues
+\end{itemize}
+
+\subsection{Collaboration Policy}
+\begin{itemize}
+    \item \textbf{Problem Sets:} Collaboration encouraged, but each student must write up solutions independently
+    \item \textbf{Exams:} Individual work only
+    \item \textbf{Projects:} Individual projects unless group work is explicitly approved
+    \item \textbf{Resources:} You may consult textbooks, papers, and online resources, but must cite all sources
+\end{itemize}
+
+\subsection{Academic Integrity}
+This course adheres to the university's academic integrity policy. All work submitted must be your own, with proper attribution of sources. Plagiarism, unauthorized collaboration on exams, or other forms of academic dishonesty will result in severe penalties, potentially including course failure.
+
+\subsection{Accommodations}
+Students with disabilities who may need accommodations should make an appointment with the instructor as soon as possible. All discussions will remain confidential. Students should also contact the Office of Disability Services to verify their eligibility for reasonable accommodations.
+
+\section{Communication and Support}
+
+\subsection{Getting Help}
+\begin{itemize}
+    \item \textbf{Office Hours:} Regular office hours provide the best opportunity for individualized help
+    \item \textbf{Course Forum:} Online discussion board for questions and peer interaction
+    \item \textbf{Email:} For urgent matters or to schedule appointments outside office hours
+    \item \textbf{Study Groups:} Self-organized study groups are encouraged
+\end{itemize}
+
+\subsection{Course Website}
+The course website will contain:
+\begin{itemize}
+    \item Lecture notes and slides
+    \item Problem set assignments and solutions
+    \item Supplementary materials and readings
+    \item Announcements and schedule updates
+    \item Links to software and computational resources
+\end{itemize}
+
+\section{Professional Development}
+
+This course prepares students for:
+\begin{itemize}
+    \item \textbf{Research:} Graduate studies in optimization, operations research, or applied mathematics
+    \item \textbf{Industry:} Careers in data science, machine learning, finance, consulting, and technology
+    \item \textbf{Further Study:} Advanced courses in stochastic optimization, integer programming, or optimal control
+\end{itemize}
+
+\section{Course Schedule and Important Dates}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Date} & \textbf{Event} \\
+\midrule
+Week 1, Friday & Problem Set 1 assigned \\
+Week 2, Friday & Problem Set 1 due, Problem Set 2 assigned \\
+Week 2, Friday & Project proposal due \\
+Week 3, Monday & Midterm exam \\
+Week 3, Friday & Problem Set 2 due, Problem Set 3 assigned \\
+Week 4, Friday & Problem Set 3 due, Problem Set 4 assigned \\
+Week 4, Wed-Fri & Student presentations \\
+Finals Week & Final project reports due \\
+Finals Week & Problem Set 4 due \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Learning Resources}
+
+\subsection{Online Resources}
+\begin{itemize}
+    \item \textbf{Stanford CVX Course:} \url{https://web.stanford.edu/class/ee364a/}
+    \item \textbf{MIT OpenCourseWare:} Convex Analysis and Optimization
+    \item \textbf{NEOS Optimization Guide:} \url{https://neos-guide.org/}
+    \item \textbf{Convex Optimization Short Course:} Stephen Boyd's video lectures
+\end{itemize}
+
+\subsection{Professional Organizations}
+\begin{itemize}
+    \item Mathematical Optimization Society (MOS)
+    \item Institute for Operations Research and the Management Sciences (INFORMS)
+    \item Society for Industrial and Applied Mathematics (SIAM)
+\end{itemize}
+
+\section{Final Notes}
+
+This course represents an intensive introduction to one of the most beautiful and practically important areas of mathematics. Optimization theory touches virtually every quantitative discipline, and the duality concepts we explore provide both computational tools and deep theoretical insights.
+
+The journey from simple Lagrange multipliers to advanced applications in machine learning and quantum computing demonstrates the remarkable unity underlying mathematical optimization. Students who master these concepts will be well-prepared for advanced study and professional practice in our increasingly data-driven world.
+
+\textbf{Course Motto:} \textit{``Every optimization problem has a dual, and understanding this duality reveals the deep structure of the problem.''}
+
+\vspace{1em}
+\noindent\textbf{Disclaimer:} This syllabus is subject to change at the instructor's discretion. Any modifications will be announced in class and posted on the course website.
+
+\end{document}
