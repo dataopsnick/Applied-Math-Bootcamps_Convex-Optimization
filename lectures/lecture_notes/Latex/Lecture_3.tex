@@ -1,0 +1,520 @@
+\documentclass[11pt,a4paper]{article}
+
+% Essential packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{color}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{longtable}
+
+% Page setup
+\geometry{margin=1in}
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Week 2, Lecture 3}
+\lhead{Duality in Optimization}
+\cfoot{\thepage}
+
+% Custom theorem environments
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{exercise}[theorem]{Exercise}
+\newtheorem{remark}[theorem]{Remark}
+
+% Custom colors
+\definecolor{darkblue}{rgb}{0,0,0.5}
+\definecolor{darkgreen}{rgb}{0,0.5,0}
+\definecolor{darkred}{rgb}{0.5,0,0}
+
+% Hyperlink setup
+\hypersetup{
+    colorlinks=true,
+    linkcolor=darkblue,
+    citecolor=darkgreen,
+    urlcolor=darkblue
+}
+
+% Custom commands
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\minimize}{\operatorname{minimize}}
+\newcommand{\maximize}{\operatorname{maximize}}
+\newcommand{\subject}{\operatorname{subject\ to}}
+\newcommand{\grad}{\nabla}
+\newcommand{\Lagr}{\mathcal{L}}
+\newcommand{\pstar}{p^*}
+\newcommand{\dstar}{d^*}
+\newcommand{\infx}{\inf_x}
+\newcommand{\suplambda}{\sup_{\lambda \geq 0, \nu}}
+
+\title{\textbf{Duality in Optimization: A Deep Dive} \\
+       \large Week 2, Lecture 3: Introduction to Lagrangian Duality}
+\author{Course Notes}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This lecture introduces the fundamental concepts of Lagrangian duality, transitioning naturally from the KKT conditions developed in previous lectures. We explore how the dual variables in KKT conditions lead to the construction of a companion ``dual problem'' that provides guaranteed lower bounds on the optimal value. Key topics include the dual function, weak duality theorem, geometric interpretation of duality, and the conditions under which strong duality holds. This framework serves as the foundation for modern optimization algorithms and economic theory.
+\end{abstract}
+
+\section{Learning Objectives}
+
+By the end of this lecture, students will be able to:
+\begin{enumerate}
+    \item Construct the dual function and dual problem from the primal Lagrangian
+    \item Understand and prove the weak duality theorem
+    \item Compute duality gaps and interpret their meaning
+    \item Apply duality theory to linear and quadratic programming
+    \item Recognize the geometric meaning of duality
+    \item Understand the relationship between KKT conditions and primal-dual optimality
+\end{enumerate}
+
+\section{From KKT to Duality: The Natural Progression}
+
+\subsection{Motivation: Why Duality?}
+
+Recall our primal problem from Lecture 2:
+\begin{align}
+\minimize \quad & f(x) \tag{P} \label{eq:primal}\\
+\subject \quad & g_i(x) \leq 0, \quad i = 1, \ldots, m \notag\\
+& h_j(x) = 0, \quad j = 1, \ldots, p \notag
+\end{align}
+
+The KKT conditions gave us necessary conditions for optimality. But they also revealed something deeper: \textbf{the dual variables $(\lambda, \nu)$ are just as important as the primal variables $x$}.
+
+\textbf{Key Questions:}
+\begin{enumerate}
+    \item Can we find the ``best'' lower bound on the optimal value?
+    \item What optimization problem do the dual variables $(\lambda, \nu)$ solve?
+    \item When does this lower bound equal the primal optimal value?
+\end{enumerate}
+
+\subsection{The Lagrangian Revisited}
+
+The Lagrangian function is:
+\[\Lagr(x, \lambda, \nu) = f(x) + \sum_{i=1}^m \lambda_i g_i(x) + \sum_{j=1}^p \nu_j h_j(x)\]
+
+\textbf{Key Insight:} For any feasible $x$ and any $\lambda \geq 0$, $\nu$ arbitrary:
+\[\Lagr(x, \lambda, \nu) \leq f(x)\]
+
+Why? Because for feasible $x$: $g_i(x) \leq 0$ and $h_j(x) = 0$, so:
+\[\Lagr(x, \lambda, \nu) = f(x) + \underbrace{\sum_{i=1}^m \lambda_i g_i(x)}_{\leq 0} + \underbrace{\sum_{j=1}^p \nu_j h_j(x)}_{= 0} \leq f(x)\]
+
+\section{The Dual Function}
+
+\begin{definition}[Dual Function]
+The \textbf{Lagrangian dual function} is:
+\[g(\lambda, \nu) = \infx \Lagr(x, \lambda, \nu)\]
+for $\lambda \geq 0$ and $\nu \in \R^p$.
+\end{definition}
+
+\textbf{Properties:}
+\begin{enumerate}
+    \item $g(\lambda, \nu)$ is \textbf{concave} in $(\lambda, \nu)$ (even if the primal is non-convex!)
+    \item $g(\lambda, \nu)$ provides a \textbf{lower bound} on the optimal value $\pstar$
+\end{enumerate}
+
+\subsection{Concavity of the Dual Function}
+
+\begin{theorem}[Concavity of Dual Function]
+$g(\lambda, \nu)$ is concave in $(\lambda, \nu)$.
+\end{theorem}
+
+\begin{proof}
+For any $\lambda^1, \lambda^2 \geq 0$, $\nu^1, \nu^2$, and $\theta \in [0,1]$:
+
+\begin{align}
+&g(\theta\lambda^1 + (1-\theta)\lambda^2, \theta\nu^1 + (1-\theta)\nu^2) \\
+&= \infx \Lagr(x, \theta\lambda^1 + (1-\theta)\lambda^2, \theta\nu^1 + (1-\theta)\nu^2) \\
+&= \infx [\theta \Lagr(x, \lambda^1, \nu^1) + (1-\theta) \Lagr(x, \lambda^2, \nu^2)] \\
+&\geq \theta \infx \Lagr(x, \lambda^1, \nu^1) + (1-\theta) \infx \Lagr(x, \lambda^2, \nu^2) \\
+&= \theta g(\lambda^1, \nu^1) + (1-\theta) g(\lambda^2, \nu^2)
+\end{align}
+
+The key step uses the fact that $\infx [\alpha f(x) + \beta h(x)] \geq \alpha \infx f(x) + \beta \infx h(x)$.
+\end{proof}
+
+\begin{remark}
+This is remarkable! Even for highly non-convex primal problems, the dual function is always concave.
+\end{remark}
+
+\section{The Dual Problem}
+
+\begin{definition}[Lagrangian Dual Problem]
+The \textbf{dual problem} is:
+\begin{align}
+\maximize \quad & g(\lambda, \nu) \tag{D} \label{eq:dual}\\
+\subject \quad & \lambda \geq 0 \notag
+\end{align}
+\end{definition}
+
+We call:
+\begin{itemize}
+    \item \textbf{Primal variables:} $x$
+    \item \textbf{Dual variables:} $(\lambda, \nu)$
+    \item \textbf{Primal optimal value:} $\pstar = \inf \{f(x) : g_i(x) \leq 0, h_j(x) = 0\}$
+    \item \textbf{Dual optimal value:} $\dstar = \sup \{g(\lambda, \nu) : \lambda \geq 0\}$
+\end{itemize}
+
+\subsection{Weak Duality}
+
+\begin{theorem}[Weak Duality]
+We always have $\dstar \leq \pstar$.
+\end{theorem}
+
+\begin{proof}
+For any feasible $x$ and any $\lambda \geq 0$, $\nu$:
+\[g(\lambda, \nu) = \infx \Lagr(x', \lambda, \nu) \leq \Lagr(x, \lambda, \nu) \leq f(x)\]
+
+Taking the supremum over $(\lambda, \nu)$ with $\lambda \geq 0$:
+\[\dstar = \suplambda g(\lambda, \nu) \leq f(x)\]
+
+Taking the infimum over feasible $x$:
+\[\dstar \leq \inf_{\text{feasible } x} f(x) = \pstar\]
+\end{proof}
+
+\begin{corollary}
+Any dual feasible point gives a lower bound on $\pstar$.
+\end{corollary}
+
+\subsection{The Duality Gap}
+
+\begin{definition}[Duality Gap]
+The \textbf{duality gap} is $\pstar - \dstar \geq 0$.
+\begin{itemize}
+    \item \textbf{Zero duality gap} (strong duality): $\pstar = \dstar$
+    \item \textbf{Positive duality gap} (weak duality only): $\pstar > \dstar$
+\end{itemize}
+\end{definition}
+
+\section{Examples of Dual Problems}
+
+\subsection{Linear Programming}
+
+\begin{example}[Linear Programming Duality]
+\textbf{Primal Problem:}
+\begin{align}
+\minimize \quad & c^T x \\
+\subject \quad & Ax = b \notag\\
+& x \geq 0 \notag
+\end{align}
+
+\textbf{Lagrangian:} $\Lagr(x, \lambda, \nu) = c^T x + \nu^T(Ax - b) - \lambda^T x = (c + A^T\nu - \lambda)^T x - \nu^T b$
+
+\textbf{Dual Function:}
+\[g(\lambda, \nu) = \infx \Lagr(x, \lambda, \nu) = \begin{cases}
+-\nu^T b & \text{if } c + A^T\nu - \lambda = 0 \\
+-\infty & \text{otherwise}
+\end{cases}\]
+
+Since we want $g(\lambda, \nu) > -\infty$, we need $\lambda = c + A^T\nu$ with $\lambda \geq 0$.
+
+\textbf{Dual Problem:}
+\begin{align}
+\maximize \quad & -b^T \nu \\
+\subject \quad & A^T \nu \leq c \notag
+\end{align}
+
+This is the \textbf{standard form dual} of the LP!
+\end{example}
+
+\subsection{Quadratic Programming}
+
+\begin{example}[Quadratic Programming Duality]
+\textbf{Primal Problem:}
+\begin{align}
+\minimize \quad & \frac{1}{2}x^T P x + q^T x \\
+\subject \quad & Ax = b \notag\\
+& x \geq 0 \notag
+\end{align}
+where $P \succeq 0$.
+
+\textbf{Lagrangian:} $\Lagr(x, \lambda, \nu) = \frac{1}{2}x^T P x + q^T x + \nu^T(Ax - b) - \lambda^T x$
+
+\textbf{Finding the Infimum:} $\grad_x \Lagr = Px + q + A^T\nu - \lambda = 0$
+
+If $P \succ 0$: $x^* = P^{-1}(\lambda - q - A^T\nu)$
+
+\textbf{Dual Function:}
+\[g(\lambda, \nu) = -\frac{1}{2}(\lambda - q - A^T\nu)^T P^{-1} (\lambda - q - A^T\nu) - \nu^T b\]
+
+\textbf{Dual Problem:}
+\begin{align}
+\maximize \quad & -\frac{1}{2}(\lambda - q - A^T\nu)^T P^{-1} (\lambda - q - A^T\nu) - \nu^T b \\
+\subject \quad & \lambda \geq 0 \notag
+\end{align}
+
+When $P \succ 0$, this gives the same dual as Lagrangian methods!
+\end{example}
+
+\section{Geometric Interpretation}
+
+\subsection{The Optimal Value Function}
+
+Consider the \textbf{perturbed primal problem:}
+\[p(u, v) = \inf \{f(x) : g_i(x) \leq u_i, h_j(x) = v_j\}\]
+
+The original primal has optimal value $\pstar = p(0, 0)$.
+
+\textbf{Key Insight:} The dual function is related to the \textbf{supporting hyperplanes} of the epigraph of $p(u, v)$.
+
+\subsection{Supporting Hyperplane Interpretation}
+
+\begin{theorem}
+If $(\lambda^*, \nu^*)$ is dual optimal, then:
+\[g(\lambda^*, \nu^*) \leq p(u, v) + (\lambda^*)^T u + (\nu^*)^T v\]
+for all $(u, v)$ in the domain of $p$.
+\end{theorem}
+
+This means the dual optimum corresponds to the \textbf{best affine lower bound} on the optimal value function.
+
+\subsection{Lagrangian Saddle Points}
+
+\begin{definition}[Saddle Point]
+$(x^*, \lambda^*, \nu^*)$ is a \textbf{saddle point} of $\Lagr$ if:
+\[\Lagr(x^*, \lambda, \nu) \leq \Lagr(x^*, \lambda^*, \nu^*) \leq \Lagr(x, \lambda^*, \nu^*)\]
+for all $x$ and all $\lambda \geq 0$, $\nu$.
+\end{definition}
+
+\begin{theorem}
+$(x^*, \lambda^*, \nu^*)$ is a saddle point if and only if:
+\begin{enumerate}
+    \item $x^*$ solves the primal problem
+    \item $(\lambda^*, \nu^*)$ solves the dual problem
+    \item Strong duality holds: $\pstar = \dstar$
+\end{enumerate}
+\end{theorem}
+
+\section{When is the Duality Gap Zero?}
+
+\subsection{Sufficient Conditions (Preview)}
+
+While we'll study this in detail next lecture, here are some key results:
+
+\begin{theorem}[Slater's Condition]
+For convex problems, if there exists $x$ such that:
+\begin{itemize}
+    \item $g_i(x) < 0$ for all $i$ (strict inequality)
+    \item $h_j(x) = 0$ for all $j$
+\end{itemize}
+then strong duality holds.
+\end{theorem}
+
+\begin{theorem}[Linear Programming]
+Strong duality always holds if both primal and dual are feasible.
+\end{theorem}
+
+\subsection{Examples of Duality Gaps}
+
+\begin{example}[Non-convex problem with duality gap]
+\begin{align}
+\minimize \quad & x^2 \\
+\subject \quad & (x-1)(x-2) \leq 0 \notag
+\end{align}
+
+The constraint is equivalent to $x \in [1,2]$, so $\pstar = 1$ (achieved at $x^* = 1$).
+
+\textbf{Dual Analysis:}
+\begin{itemize}
+    \item $\Lagr(x, \lambda) = x^2 + \lambda(x-1)(x-2) = x^2 + \lambda(x^2 - 3x + 2)$
+    \item $\frac{\partial \Lagr}{\partial x} = 2x + \lambda(2x - 3) = 0 \Rightarrow x = \frac{3\lambda}{2(1+\lambda)}$
+    \item $g(\lambda) = \Lagr\left(\frac{3\lambda}{2(1+\lambda)}, \lambda\right) = \frac{9\lambda^2}{4(1+\lambda)^2} + \lambda\left(\frac{9\lambda^2}{4(1+\lambda)^2} - \frac{9\lambda}{2(1+\lambda)} + 2\right)$
+\end{itemize}
+
+After simplification: $g(\lambda) = 2\lambda - \frac{9\lambda}{4(1+\lambda)}$
+
+\textbf{Computing $\dstar$:} $\frac{dg}{d\lambda} = 2 - \frac{9}{4(1+\lambda)^2} = 0$ gives $\lambda^* = \frac{1}{2}$.
+
+Then $\dstar = g(\frac{1}{2}) = \frac{3}{4} < 1 = \pstar$.
+
+\textbf{Duality gap:} $\pstar - \dstar = 1 - \frac{3}{4} = \frac{1}{4} > 0$.
+\end{example}
+
+\section{Strong Duality and KKT Conditions}
+
+\subsection{The Connection}
+
+\begin{theorem}
+Suppose strong duality holds and $(x^*, \lambda^*, \nu^*)$ achieve the primal and dual optima respectively. Then $(x^*, \lambda^*, \nu^*)$ satisfy the KKT conditions.
+\end{theorem}
+
+\begin{proof}[Proof Sketch]
+\begin{enumerate}
+    \item Strong duality: $f(x^*) = g(\lambda^*, \nu^*)$
+    \item By definition: $g(\lambda^*, \nu^*) = \infx \Lagr(x, \lambda^*, \nu^*) \leq \Lagr(x^*, \lambda^*, \nu^*)$
+    \item But also: $\Lagr(x^*, \lambda^*, \nu^*) = f(x^*) + (\lambda^*)^T g(x^*) + (\nu^*)^T h(x^*) = f(x^*)$
+\end{enumerate}
+
+The last equality uses primal feasibility: $g(x^*) \leq 0$, $h(x^*) = 0$, and complementary slackness must hold for the inequalities to be tight.
+\end{proof}
+
+\subsection{The Converse}
+
+\begin{theorem}
+If $(x^*, \lambda^*, \nu^*)$ satisfy KKT conditions and $f$, $g_i$ are convex, $h_j$ are affine, then:
+\begin{enumerate}
+    \item $x^*$ is primal optimal
+    \item $(\lambda^*, \nu^*)$ is dual optimal
+    \item Strong duality holds
+\end{enumerate}
+\end{theorem}
+
+This gives us a \textbf{complete characterization}: For convex problems, KKT conditions are equivalent to primal-dual optimality with zero duality gap.
+
+\section{Computational Implications}
+
+\subsection{Complementary Problems}
+
+Instead of solving just the primal, we can:
+\begin{enumerate}
+    \item \textbf{Solve the dual:} Sometimes easier (e.g., fewer constraints)
+    \item \textbf{Solve both simultaneously:} Interior-point methods
+    \item \textbf{Use duality for bounds:} Branch-and-bound algorithms
+\end{enumerate}
+
+\subsection{Sensitivity Analysis via Duality}
+
+The dual optimal values $(\lambda^*, \nu^*)$ directly give sensitivity information:
+\[\frac{\partial \pstar}{\partial u_i} = -\lambda_i^*, \quad \frac{\partial \pstar}{\partial v_j} = -\nu_j^*\]
+
+This is computationally valuable for \textbf{parametric optimization}.
+
+\section{Exercises}
+
+\subsection{Basic Problems}
+
+\begin{exercise}
+Find the dual of the linear program:
+\begin{align}
+\minimize \quad & 2x_1 + 3x_2 \\
+\subject \quad & x_1 + x_2 \geq 4 \notag\\
+& 2x_1 + x_2 \geq 6 \notag\\
+& x_1, x_2 \geq 0 \notag
+\end{align}
+\end{exercise}
+
+\begin{exercise}
+For the quadratic program:
+\begin{align}
+\minimize \quad & \frac{1}{2}(x_1^2 + x_2^2) \\
+\subject \quad & x_1 + x_2 = 1 \notag
+\end{align}
+\begin{enumerate}[label=(\alph*)]
+    \item Find the dual function
+    \item Solve the dual problem
+    \item Verify strong duality
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+Consider:
+\begin{align}
+\minimize \quad & x^2 \\
+\subject \quad & x = 1 \notag
+\end{align}
+Show that strong duality holds and find the dual problem.
+\end{exercise}
+
+\subsection{Intermediate Problems}
+
+\begin{exercise}[Portfolio Optimization Dual]
+For the mean-variance portfolio problem:
+\begin{align}
+\minimize \quad & \frac{1}{2}x^T \Sigma x \\
+\subject \quad & \mu^T x \geq r \notag\\
+& \mathbf{1}^T x = 1 \notag\\
+& x \geq 0 \notag
+\end{align}
+\begin{enumerate}[label=(\alph*)]
+    \item Derive the dual problem
+    \item Interpret the dual variables economically
+    \item When might the dual be easier to solve?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Geometric Problem]
+Consider finding the distance from origin to the set $\{x : \|Ax - b\|_2 \leq c\}$:
+\begin{align}
+\minimize \quad & \frac{1}{2}\|x\|_2^2 \\
+\subject \quad & \|Ax - b\|_2^2 \leq c^2 \notag
+\end{align}
+\begin{enumerate}[label=(\alph*)]
+    \item Formulate as a standard optimization problem
+    \item Find the dual
+    \item Geometric interpretation of the dual variables
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Support Vector Machines (Preview)]
+The SVM dual will appear in machine learning. For now, consider:
+\begin{align}
+\minimize \quad & \frac{1}{2}\|w\|^2 + C\sum_{i=1}^n \xi_i \\
+\subject \quad & y_i(w^T x_i + b) \geq 1 - \xi_i \notag\\
+& \xi_i \geq 0 \notag
+\end{align}
+Set up the Lagrangian (dual computation in later exercises).
+\end{exercise}
+
+\subsection{Theoretical Problems}
+
+\begin{exercise}[Duality Gap Example]
+Construct an example of a non-convex optimization problem with a positive duality gap. Compute both $\pstar$ and $\dstar$ explicitly.
+\end{exercise}
+
+\begin{exercise}[Dual of the Dual]
+Show that the dual of the dual problem is the original primal problem (under appropriate convexity assumptions).
+\end{exercise}
+
+\begin{exercise}[Concavity Proof]
+Give a detailed proof that $g(\lambda, \nu)$ is concave, including the case where the infimum is not attained.
+\end{exercise}
+
+\begin{exercise}[Saddle Point Characterization]
+Prove that $(x^*, \lambda^*, \nu^*)$ is a saddle point of $\Lagr$ if and only if:
+\begin{enumerate}[label=(\alph*)]
+    \item $x^*$ minimizes $\Lagr(x, \lambda^*, \nu^*)$ over all $x$
+    \item $(\lambda^*, \nu^*)$ maximizes $\Lagr(x^*, \lambda, \nu)$ over $\lambda \geq 0$, $\nu$
+\end{enumerate}
+\end{exercise}
+
+\section{Further Reading}
+
+\begin{enumerate}
+    \item \textbf{Boyd, S. \& Vandenberghe, L.} \textit{Convex Optimization}, Chapter 5.1-5.3
+    \item \textbf{Bertsekas, D.P.} \textit{Nonlinear Programming}, Chapter 6.1-6.2
+    \item \textbf{Luenberger, D.G.} \textit{Optimization by Vector Space Methods}, Chapter 11
+\end{enumerate}
+
+\section{Preparation for Next Lecture}
+
+\textbf{Key Questions for Next Time:}
+\begin{enumerate}
+    \item When exactly does strong duality hold?
+    \item What are the precise constraint qualification conditions?
+    \item How do we verify Slater's condition in practice?
+    \item What happens when strong duality fails?
+\end{enumerate}
+
+\textbf{Next Lecture:} We'll dive deep into \textbf{strong duality conditions}, constraint qualifications, and the powerful machinery that guarantees zero duality gap in convex optimization.
+
+\end{document}

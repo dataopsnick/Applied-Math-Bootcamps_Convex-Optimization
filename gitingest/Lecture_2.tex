@@ -1,0 +1,564 @@
+\documentclass[11pt,a4paper]{article}
+
+% Essential packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{color}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{longtable}
+
+% Page setup
+\geometry{margin=1in}
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Week 1, Lecture 2}
+\lhead{Duality in Optimization}
+\cfoot{\thepage}
+
+% Custom theorem environments
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{exercise}[theorem]{Exercise}
+\newtheorem{remark}[theorem]{Remark}
+
+% Custom colors
+\definecolor{darkblue}{rgb}{0,0,0.5}
+\definecolor{darkgreen}{rgb}{0,0.5,0}
+\definecolor{darkred}{rgb}{0.5,0,0}
+
+% Hyperlink setup
+\hypersetup{
+    colorlinks=true,
+    linkcolor=darkblue,
+    citecolor=darkgreen,
+    urlcolor=darkblue
+}
+
+% Custom commands
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\minimize}{\operatorname{minimize}}
+\newcommand{\maximize}{\operatorname{maximize}}
+\newcommand{\subject}{\operatorname{subject\ to}}
+\newcommand{\grad}{\nabla}
+\newcommand{\Lagr}{\mathcal{L}}
+\newcommand{\A}{\mathcal{A}}
+
+\title{\textbf{Duality in Optimization: A Deep Dive} \\
+       \large Week 1, Lecture 2: Inequality Constraints and KKT Conditions}
+\author{Course Notes}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This lecture extends the method of Lagrange multipliers to handle inequality constraints, leading to the fundamental Karush-Kuhn-Tucker (KKT) conditions. We explore the geometric meaning of inequality constraints, develop the concepts of active and inactive constraints, and establish the mathematical framework for complementary slackness. The KKT conditions serve as the foundation for all modern optimization algorithms and provide crucial economic interpretations through shadow prices and sensitivity analysis.
+\end{abstract}
+
+\section{Learning Objectives}
+
+By the end of this lecture, students will be able to:
+\begin{enumerate}
+    \item Understand the geometric meaning of inequality constraints
+    \item Derive and apply the Karush-Kuhn-Tucker (KKT) conditions
+    \item Understand complementary slackness and its implications
+    \item Classify constraints as active or inactive
+    \item Solve optimization problems with both equality and inequality constraints
+    \item Recognize the connection between KKT conditions and duality theory
+\end{enumerate}
+
+\section{From Equality to Inequality Constraints}
+
+\subsection{Motivation}
+
+Many practical optimization problems involve inequality constraints:
+
+\begin{example}[Production Planning]
+Maximize profit $P(x_1, x_2) = 3x_1 + 2x_2$ subject to:
+\begin{itemize}
+    \item Resource constraint: $x_1^2 + x_2^2 \leq 100$
+    \item Non-negativity: $x_1, x_2 \geq 0$
+\end{itemize}
+\end{example}
+
+\begin{example}[Portfolio Optimization]
+Minimize risk $\frac{1}{2}x^T\Sigma x$ subject to:
+\begin{itemize}
+    \item Return requirement: $\mu^T x \geq r_{\min}$
+    \item Budget constraint: $\mathbf{1}^T x = 1$
+    \item Long-only: $x \geq 0$
+\end{itemize}
+\end{example}
+
+\subsection{The General Problem}
+
+Consider the nonlinear programming problem:
+\begin{align}
+\minimize \quad & f(x) \label{eq:general_problem}\\
+\subject \quad & g_i(x) \leq 0, \quad i = 1, \ldots, m \notag\\
+& h_j(x) = 0, \quad j = 1, \ldots, p \notag
+\end{align}
+where $f: \R^n \to \R$, $g_i: \R^n \to \R$, and $h_j: \R^n \to \R$ are $C^1$ functions.
+
+\textbf{Key Challenge:} Unlike equality constraints, inequality constraints may or may not be ``active'' at the optimum.
+
+\section{Active and Inactive Constraints}
+
+\begin{definition}[Active and Inactive Constraints]
+Given a feasible point $x^*$, we say:
+\begin{itemize}
+    \item Constraint $g_i(x) \leq 0$ is \textbf{active} at $x^*$ if $g_i(x^*) = 0$
+    \item Constraint $g_i(x) \leq 0$ is \textbf{inactive} at $x^*$ if $g_i(x^*) < 0$
+\end{itemize}
+
+The \textbf{active set} is defined as: $\A(x^*) = \{i : g_i(x^*) = 0\}$
+\end{definition}
+
+\subsection{Geometric Intuition}
+
+\textbf{Key Insight:} Only active constraints affect the local geometry at $x^*$.
+
+\begin{itemize}
+    \item \textbf{Inactive constraints:} Don't restrict local movement - we can move slightly in any direction without violating them
+    \item \textbf{Active constraints:} Form a ``boundary'' that restricts feasible directions
+\end{itemize}
+
+\begin{example}
+Consider $x_1, x_2 \geq 0$ with optimum at $(2, 0)$:
+\begin{itemize}
+    \item Constraint $x_1 \geq 0$ is inactive (since $x_1^* = 2 > 0$)
+    \item Constraint $x_2 \geq 0$ is active (since $x_2^* = 0$)
+\end{itemize}
+\end{example}
+
+\section{The KKT Conditions}
+
+\subsection{Derivation via Active Set Strategy}
+
+\textbf{Idea:} At the optimum $x^*$, treat active inequalities as equalities and ignore inactive ones.
+
+If we knew $\A(x^*)$, we could solve the equality-constrained problem:
+\begin{align}
+\minimize \quad & f(x) \\
+\subject \quad & g_i(x) = 0, \quad i \in \A(x^*) \notag\\
+& h_j(x) = 0, \quad j = 1, \ldots, p \notag
+\end{align}
+
+Using Lagrange multipliers:
+\[\grad f(x^*) + \sum_{i \in \A(x^*)} \lambda_i \grad g_i(x^*) + \sum_{j=1}^p \nu_j \grad h_j(x^*) = 0\]
+
+\subsection{The Sign Condition}
+
+\textbf{Critical Observation:} For a minimization problem, we need $\lambda_i \geq 0$ for active inequality constraints.
+
+\textbf{Geometric Reasoning:}
+\begin{itemize}
+    \item $\grad g_i(x^*)$ points in the direction of increasing $g_i$
+    \item For constraint $g_i(x) \leq 0$, this points ``outward'' from the feasible region
+    \item To minimize $f$, we want $\grad f(x^*)$ to point ``into'' the feasible region
+    \item This requires $\lambda_i \geq 0$ in the equation $\grad f + \lambda_i \grad g_i = 0$
+\end{itemize}
+
+\subsection{Complementary Slackness}
+
+\textbf{Key Insight:} We can unify active and inactive constraints by requiring:
+\[\lambda_i g_i(x^*) = 0 \quad \text{for all } i\]
+
+This means:
+\begin{itemize}
+    \item If $g_i(x^*) < 0$ (inactive), then $\lambda_i = 0$
+    \item If $\lambda_i > 0$, then $g_i(x^*) = 0$ (active)
+\end{itemize}
+
+\subsection{The Complete KKT Conditions}
+
+\begin{theorem}[Karush-Kuhn-Tucker Necessary Conditions]
+Let $x^*$ be a local minimum of problem \eqref{eq:general_problem} and assume a constraint qualification holds. Then there exist multipliers $\lambda^* \in \R^m$ and $\nu^* \in \R^p$ such that:
+
+\textbf{Stationarity:}
+\[\grad f(x^*) + \sum_{i=1}^m \lambda_i^* \grad g_i(x^*) + \sum_{j=1}^p \nu_j^* \grad h_j(x^*) = 0\]
+
+\textbf{Primal Feasibility:}
+\begin{align}
+g_i(x^*) &\leq 0, \quad i = 1, \ldots, m \\
+h_j(x^*) &= 0, \quad j = 1, \ldots, p
+\end{align}
+
+\textbf{Dual Feasibility:}
+\[\lambda_i^* \geq 0, \quad i = 1, \ldots, m\]
+
+\textbf{Complementary Slackness:}
+\[\lambda_i^* g_i(x^*) = 0, \quad i = 1, \ldots, m\]
+\end{theorem}
+
+\section{The Lagrangian for Inequality Constraints}
+
+The \textbf{Lagrangian} for problem \eqref{eq:general_problem} is:
+\[\Lagr(x, \lambda, \nu) = f(x) + \sum_{i=1}^m \lambda_i g_i(x) + \sum_{j=1}^p \nu_j h_j(x)\]
+
+\begin{remark}[Notation]
+We use $\lambda_i$ for inequality constraint multipliers and $\nu_j$ for equality constraint multipliers. Some literature uses $\mu_i$ and $\lambda_j$ respectively - both conventions are standard.
+\end{remark}
+
+The KKT conditions can be written compactly as:
+\begin{align}
+\grad_x \Lagr(x^*, \lambda^*, \nu^*) &= 0 \\
+g_i(x^*) &\leq 0, \quad i = 1, \ldots, m \\
+h_j(x^*) &= 0, \quad j = 1, \ldots, p \\
+\lambda_i^* &\geq 0, \quad i = 1, \ldots, m \\
+\lambda_i^* g_i(x^*) &= 0, \quad i = 1, \ldots, m
+\end{align}
+
+\section{Constraint Qualifications}
+
+The KKT conditions require a \textbf{constraint qualification} to hold. Here are the most important ones:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Constraint Qualification} & \textbf{Acronym} & \textbf{Statement} \\
+\midrule
+Linear Constraint Qualification & LCQ & If $g_i$ and $h_j$ are affine functions \\
+Linear Independence CQ & LICQ & Gradients of active constraints are linearly independent \\
+Mangasarian-Fromovitz CQ & MFCQ & $\exists d$ such that $\grad g_i(x^*)^T d < 0$ for active $i$ \\
+& & and $\grad h_j(x^*)^T d = 0$ for all $j$ \\
+Slater's Condition & SC & For convex problems: $\exists \tilde{x}$ such that \\
+& & $h_j(\tilde{x}) = 0$ and $g_i(\tilde{x}) < 0$ for all $i$ \\
+\bottomrule
+\end{tabular}
+\caption{Hierarchy of Constraint Qualifications}
+\end{table}
+
+\textbf{Hierarchy:} The following implications hold:
+\[\text{LICQ} \Rightarrow \text{MFCQ} \Rightarrow \text{Weaker Conditions}\]
+
+In practice, LICQ is most commonly used, while Slater's condition is crucial for convex optimization and duality theory.
+
+\begin{example}[Constraint Qualification Failure]
+Consider minimizing $f(x,y) = x$ subject to $g(x,y) = y^2 - x^3 \leq 0$.
+
+At $(0,0)$: $\grad g(0,0) = (-3x^2, 2y)|_{(0,0)} = (0,0)$, violating LICQ.
+The point $(0,0)$ is optimal, but no KKT multiplier $\lambda \geq 0$ satisfies $\grad f + \lambda \grad g = 0$ since $(1,0) + \lambda(0,0) = (1,0) \neq (0,0)$.
+\end{example}
+
+\section{Worked Examples}
+
+\begin{example}[Simple Quadratic with Bound Constraints]
+\textbf{Problem:} Minimize $f(x,y) = x^2 + y^2$ subject to $x + y \geq 1$ and $x, y \geq 0$.
+
+\textbf{Solution:}
+\begin{enumerate}
+    \item Rewrite in standard form: minimize $x^2 + y^2$ subject to:
+    \begin{align}
+        g_1(x,y) &= 1 - x - y \leq 0 \\
+        g_2(x,y) &= -x \leq 0 \\
+        g_3(x,y) &= -y \leq 0
+    \end{align}
+    
+    \item Lagrangian: $\Lagr(x,y,\lambda) = x^2 + y^2 + \lambda_1(1-x-y) + \lambda_2(-x) + \lambda_3(-y)$
+    
+    \item KKT conditions:
+    \begin{align}
+        \frac{\partial \Lagr}{\partial x} &= 2x - \lambda_1 - \lambda_2 = 0 \\
+        \frac{\partial \Lagr}{\partial y} &= 2y - \lambda_1 - \lambda_3 = 0
+    \end{align}
+    
+    With complementary slackness:
+    \[\lambda_1(1-x-y) = 0, \quad \lambda_2 x = 0, \quad \lambda_3 y = 0\]
+    
+    \item \textbf{Case Analysis:}
+    
+    \textbf{Case 1:} Interior solution ($x,y > 0$, so $\lambda_2 = \lambda_3 = 0$)
+    \begin{itemize}
+        \item From stationarity: $2x = \lambda_1$ and $2y = \lambda_1$, so $x = y$
+        \item If $x + y > 1$, then $\lambda_1 = 0$, giving $x = y = 0$ (contradiction)
+        \item If $x + y = 1$, then $x = y = \frac{1}{2}$ and $\lambda_1 = 1$
+    \end{itemize}
+    
+    \textbf{Case 2:} Boundary solutions (check $x = 0$ or $y = 0$)
+    
+    \item \textbf{Verification:} The point $\left(\frac{1}{2}, \frac{1}{2}\right)$ with $\lambda_1^* = 1, \lambda_2^* = \lambda_3^* = 0$ satisfies all KKT conditions.
+\end{enumerate}
+\end{example}
+
+\begin{example}[Constrained Quadratic Programming]
+\textbf{Problem:} Minimize $f(x_1, x_2) = \frac{1}{2}(x_1^2 + x_2^2) - x_1$ subject to $x_1 + x_2 \leq 1$ and $x_1, x_2 \geq 0$.
+
+\textbf{Solution:}
+\begin{enumerate}
+    \item Standard form: minimize $\frac{1}{2}(x_1^2 + x_2^2) - x_1$ subject to:
+    \begin{align}
+        g_1(x) &= x_1 + x_2 - 1 \leq 0 \\
+        g_2(x) &= -x_1 \leq 0 \\
+        g_3(x) &= -x_2 \leq 0
+    \end{align}
+    
+    \item KKT stationarity conditions: $\grad f(x^*) + \sum_{i=1}^3 \lambda_i^* \grad g_i(x^*) = 0$
+    
+    Since $\grad f = (x_1 - 1, x_2)$, $\grad g_1 = (1,1)$, $\grad g_2 = (-1,0)$, $\grad g_3 = (0,-1)$:
+    \begin{align}
+        x_1 - 1 + \lambda_1 - \lambda_2 &= 0 \\
+        x_2 + \lambda_1 - \lambda_3 &= 0
+    \end{align}
+    
+    \item \textbf{Analysis by Cases:}
+    
+    The unconstrained minimum occurs at $\grad f = 0$, giving $(1, 0)$.
+    
+    \textbf{Feasibility Check:} $1 + 0 = 1 \leq 1$ \checkmark, $1 \geq 0$ \checkmark, $0 \geq 0$ \checkmark
+    
+    At $(1,0)$:
+    \begin{itemize}
+        \item $g_1(1,0) = 0$ (active: constraint $x_1 + x_2 \leq 1$ is tight)
+        \item $g_2(1,0) = -1 < 0$ (inactive)
+        \item $g_3(1,0) = 0$ (active: constraint $x_2 \geq 0$ is tight)
+    \end{itemize}
+    
+    \item \textbf{KKT Verification:}
+    From complementary slackness: $\lambda_2 = 0$ (since $g_2 < 0$)
+    
+    From stationarity at $(1,0)$:
+    \begin{itemize}
+        \item $1 - 1 + \lambda_1 - 0 = 0 \Rightarrow \lambda_1 = 0$
+        \item $0 + \lambda_1 - \lambda_3 = 0 \Rightarrow \lambda_3 = 0$
+    \end{itemize}
+    
+    \textbf{Check:} All conditions satisfied with $\lambda_1^* = \lambda_2^* = \lambda_3^* = 0$.
+\end{enumerate}
+
+The optimal solution is $(x_1^*, x_2^*) = (1, 0)$ with objective value $-\frac{1}{2}$.
+
+\textbf{Economic Interpretation:} The optimal point lies at the intersection of two constraints (budget and non-negativity), with all multipliers zero, indicating the constraints are ``just binding'' without creating additional shadow value.
+\end{example}
+
+\section{Connection to Duality Theory}
+
+The KKT conditions reveal the fundamental structure that leads to duality:
+
+\subsection{The Dual Variables}
+
+The Lagrange multipliers $\lambda_i^*$ and $\nu_j^*$ are called \textbf{dual variables}. They have important interpretations:
+
+\begin{itemize}
+    \item \textbf{Economic interpretation:} Shadow prices of the constraints
+    \item \textbf{Sensitivity interpretation:} Rate of change of optimal value w.r.t. constraint parameters
+    \item \textbf{Geometric interpretation:} Weights in the representation of $\grad f(x^*)$
+\end{itemize}
+
+\subsection{Towards the Dual Problem}
+
+Consider the Lagrangian $\Lagr(x, \lambda, \nu)$. The \textbf{dual function} is:
+\[g(\lambda, \nu) = \inf_{x} \Lagr(x, \lambda, \nu)\]
+
+\textbf{Key Observation:} For any $\lambda \geq 0$ and any $\nu$:
+\[g(\lambda, \nu) \leq f(x^*)\]
+
+This gives us a \textbf{lower bound} on the optimal value! This is the foundation of \textbf{weak duality}.
+
+\subsection{The Saddle Point Property}
+
+\begin{theorem}
+If $(x^*, \lambda^*, \nu^*)$ satisfy the KKT conditions for a convex program, then:
+\[\Lagr(x^*, \lambda, \nu) \leq \Lagr(x^*, \lambda^*, \nu^*) \leq \Lagr(x, \lambda^*, \nu^*)\]
+for all $x$ feasible and $\lambda \geq 0$, $\nu$ arbitrary. This means $(x^*, \lambda^*, \nu^*)$ is a \textbf{saddle point} of the Lagrangian.
+\end{theorem}
+
+\subsection{Fritz John Conditions}
+
+When constraint qualifications fail, we can still obtain necessary conditions by introducing an additional multiplier $\mu_0 \geq 0$:
+
+\textbf{Fritz John Conditions:}
+\[\mu_0 \grad f(x^*) + \sum_{i=1}^m \lambda_i^* \grad g_i(x^*) + \sum_{j=1}^p \nu_j^* \grad h_j(x^*) = 0\]
+
+with $(\mu_0, \lambda^*, \nu^*) \neq 0$, $\lambda^* \geq 0$, and complementary slackness.
+
+These conditions always hold at a local optimum (no constraint qualification needed), but they're weaker since $\mu_0$ might be zero, making the condition trivial.
+
+\section{Economic Interpretation and Applications}
+
+\subsection{Shadow Prices and Sensitivity Analysis}
+
+The KKT multipliers have profound economic meaning:
+
+\begin{theorem}[Envelope Theorem for Constrained Optimization]
+Consider the parameterized problem:
+\begin{align}
+V(c) = \min_{x} \quad & f(x) \\
+\subject \quad & g_i(x) \leq c_i, \quad i = 1, \ldots, m \notag\\
+& h_j(x) = 0, \quad j = 1, \ldots, p \notag
+\end{align}
+
+Then: $\frac{\partial V}{\partial c_i} = \lambda_i^*$ where $\lambda_i^*$ is the optimal KKT multiplier.
+\end{theorem}
+
+\textbf{Economic Interpretation:}
+\begin{itemize}
+    \item $\lambda_i^*$ = marginal value of relaxing constraint $i$
+    \item $\lambda_i^*$ = ``shadow price'' of resource $i$
+    \item If $\lambda_i^* = 0$, constraint $i$ is not binding (slack)
+    \item If $\lambda_i^* > 0$, constraint $i$ limits the optimum
+\end{itemize}
+
+\begin{example}[Firm Optimization]
+\textbf{Problem:} A firm maximizes sales revenue $R(Q)$ subject to minimum profit $G_{\min}$:
+\begin{align}
+\maximize \quad & R(Q) \\
+\subject \quad & R(Q) - C(Q) \geq G_{\min} \notag\\
+& Q \geq 0 \notag
+\end{align}
+
+Converting to minimization standard form:
+\begin{align}
+\minimize \quad & -R(Q) \\
+\subject \quad & G_{\min} - R(Q) + C(Q) \leq 0 \notag\\
+& -Q \leq 0 \notag
+\end{align}
+
+\textbf{KKT Analysis:} The stationarity condition gives:
+\[-R'(Q) + \lambda \cdot (-R'(Q) + C'(Q)) = 0\]
+
+Assuming $Q > 0$ (complementary slackness for $Q \geq 0$):
+\[R'(Q) = \frac{\lambda}{1+\lambda} C'(Q)\]
+
+Since $\lambda \geq 0$, we have $\frac{\lambda}{1+\lambda} < 1$, so:
+\[\text{Marginal Revenue} < \text{Marginal Cost}\]
+
+\textbf{Economic Insight:} Revenue-maximizing firms (unlike profit-maximizers) operate where marginal revenue is below marginal cost, provided they meet their minimum profit requirement.
+\end{example}
+
+\section{Sufficient Conditions for Optimality}
+
+\subsection{Convex Programming}
+
+\begin{theorem}
+Consider problem \eqref{eq:general_problem} where $f$ and $g_i$ are convex, and $h_j$ are affine. If $(x^*, \lambda^*, \nu^*)$ satisfy the KKT conditions, then $x^*$ is a global minimum.
+\end{theorem}
+
+\begin{proof}[Proof Sketch]
+Use convexity and the KKT conditions to show that for any feasible $x$:
+\[f(x) \geq f(x^*) + \grad f(x^*)^T(x - x^*) = f(x^*)\]
+\end{proof}
+
+\subsection{Second-Order Conditions}
+
+For non-convex problems, we need second-order conditions involving the bordered Hessian of the Lagrangian.
+
+\section{Exercises}
+
+\subsection{Basic Problems}
+
+\begin{exercise}
+Solve using KKT conditions:
+Minimize $f(x,y) = x^2 + y^2$ subject to $x + 2y \geq 3$ and $x, y \geq 0$.
+\end{exercise}
+
+\begin{exercise}
+Find the minimum of $f(x) = \frac{1}{2}x^T Q x + c^T x$ subject to $Ax \leq b$ where:
+\[Q = \begin{pmatrix} 2 & 0 \\ 0 & 2 \end{pmatrix}, \quad c = \begin{pmatrix} -1 \\ -1 \end{pmatrix}, \quad A = \begin{pmatrix} 1 & 1 \\ -1 & 0 \\ 0 & -1 \end{pmatrix}, \quad b = \begin{pmatrix} 1 \\ 0 \\ 0 \end{pmatrix}\]
+\end{exercise}
+
+\begin{exercise}
+Consider the problem: minimize $x_1^2 + x_2^2$ subject to $(x_1-1)^2 + x_2^2 \leq 1$.
+\begin{enumerate}[label=(\alph*)]
+    \item Solve graphically
+    \item Verify using KKT conditions
+    \item What happens to the constraint qualification at different points?
+\end{enumerate}
+\end{exercise}
+
+\subsection{Intermediate Problems}
+
+\begin{exercise}[Portfolio Optimization]
+Minimize $\frac{1}{2}x^T \Sigma x$ subject to $\mu^T x = r$, $\mathbf{1}^T x = 1$, $x \geq 0$, where:
+\[\Sigma = \begin{pmatrix} 1 & 0.5 \\ 0.5 & 1 \end{pmatrix}, \quad \mu = \begin{pmatrix} 0.1 \\ 0.2 \end{pmatrix}, \quad r = 0.15\]
+\end{exercise}
+
+\begin{exercise}[Geometric Problem]
+Find the point in the first quadrant closest to the origin that lies on the curve $xy = 1$.
+\end{exercise}
+
+\begin{exercise}[Resource Allocation]
+A company produces two products with profit function $P(x_1, x_2) = 6x_1 + 8x_2 - x_1^2 - x_2^2$.
+The constraints are: $x_1 + x_2 \leq 5$, $2x_1 + x_2 \leq 6$, $x_1, x_2 \geq 0$.
+Find the optimal production plan.
+\end{exercise}
+
+\subsection{Theoretical Problems}
+
+\begin{exercise}[Constraint Qualification Analysis]
+Consider minimizing $f(x,y) = x$ subject to $g(x,y) = y^2 - x^3 \leq 0$.
+\begin{enumerate}[label=(\alph*)]
+    \item Show that LICQ fails at $(0,0)$
+    \item Show that MFCQ also fails at $(0,0)$
+    \item Verify that $(0,0)$ is indeed optimal but KKT conditions cannot be satisfied with $\lambda \geq 0$
+    \item Show that Fritz John conditions can be satisfied
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Second-Order Conditions]
+For the quadratic program: minimize $\frac{1}{2}x^T Q x + c^T x$ subject to $Ax = b$, $x \geq 0$:
+\begin{enumerate}[label=(\alph*)]
+    \item Write the KKT conditions
+    \item Show that KKT conditions are necessary and sufficient for global optimality when $Q \succeq 0$
+    \item What happens when $Q$ is indefinite?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Shadow Price Interpretation]
+Consider the resource allocation problem: maximize $\sqrt{x_1} + \sqrt{x_2}$ subject to $x_1 + 2x_2 \leq 10$, $x_1, x_2 \geq 0$.
+\begin{enumerate}[label=(\alph*)]
+    \item Solve using KKT conditions
+    \item Interpret the optimal multipliers economically
+    \item Verify the envelope theorem by solving the perturbed problem for budget $10 + \epsilon$
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Complementary Slackness in Economics]
+A consumer maximizes utility $U(x_1, x_2) = x_1^{0.3} x_2^{0.7}$ subject to budget $p_1 x_1 + p_2 x_2 \leq I$ and $x_1, x_2 \geq 0$.
+\begin{enumerate}[label=(\alph*)]
+    \item Set up and solve the KKT conditions
+    \item Under what conditions will the consumer set $x_1 = 0$ or $x_2 = 0$?
+    \item Interpret the budget constraint multiplier as marginal utility of income
+\end{enumerate}
+\end{exercise}
+
+\section{Further Reading}
+
+\begin{enumerate}
+    \item \textbf{Nocedal, J. \& Wright, S.J.} \textit{Numerical Optimization}, Chapter 12
+    \item \textbf{Bazaraa, M.S., Sherali, H.D. \& Shetty, C.M.} \textit{Nonlinear Programming}, Chapter 4
+    \item \textbf{Boyd, S. \& Vandenberghe, L.} \textit{Convex Optimization}, Chapter 5
+\end{enumerate}
+
+\section{Preparation for Next Lecture}
+
+\textbf{Key Questions to Ponder:}
+\begin{enumerate}
+    \item The dual function $g(\lambda, \nu) = \inf_x \Lagr(x, \lambda, \nu)$ gives lower bounds. Can we find the best such bound?
+    \item What is the relationship between the KKT conditions and this ``dual problem''?
+    \item When is the lower bound tight?
+\end{enumerate}
+
+\textbf{Next Time:} We'll formalize the transition from KKT conditions to Lagrangian duality, introducing the concepts of weak and strong duality that form the heart of optimization theory.
+
+\end{document}

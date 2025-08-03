@@ -1,0 +1,634 @@
+\documentclass[11pt,a4paper]{article}
+
+% Essential packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{color}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+% Page setup
+\geometry{margin=1in}
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Week 2, Lecture 4}
+\lhead{Duality in Optimization}
+\cfoot{\thepage}
+
+% Custom theorem environments
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{exercise}[theorem]{Exercise}
+\newtheorem{remark}[theorem]{Remark}
+
+% Custom colors
+\definecolor{darkblue}{rgb}{0,0,0.5}
+\definecolor{darkgreen}{rgb}{0,0.5,0}
+\definecolor{darkred}{rgb}{0.5,0,0}
+
+% Hyperlink setup
+\hypersetup{
+    colorlinks=true,
+    linkcolor=darkblue,
+    citecolor=darkgreen,
+    urlcolor=darkblue
+}
+
+% Custom commands
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\minimize}{\operatorname{minimize}}
+\newcommand{\maximize}{\operatorname{maximize}}
+\newcommand{\subject}{\operatorname{subject\ to}}
+\newcommand{\grad}{\nabla}
+\newcommand{\Lagr}{\mathcal{L}}
+\newcommand{\pstar}{p^*}
+\newcommand{\dstar}{d^*}
+\newcommand{\infx}{\inf_x}
+\newcommand{\suplambda}{\sup_{\lambda \geq 0, \nu}}
+\newcommand{\relint}{\operatorname{relint}}
+\newcommand{\A}{\mathcal{A}}
+
+\title{\textbf{Duality in Optimization: A Deep Dive} \\
+       \large Week 2, Lecture 4: Strong Duality and Constraint Qualifications}
+\author{Course Notes}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This lecture addresses the central question of optimization theory: when is the duality gap exactly zero? We develop the theory of strong duality, focusing on constraint qualifications that guarantee $p^* = d^*$. Key topics include Slater's condition for convex problems, the hierarchy of constraint qualifications, applications to sensitivity analysis, and pathological cases where strong duality fails. This theory provides the foundation for modern primal-dual algorithms and connects geometric intuition with algebraic optimality conditions.
+\end{abstract}
+
+\section{Learning Objectives}
+
+By the end of this lecture, students will be able to:
+\begin{enumerate}
+    \item Understand when and why strong duality holds
+    \item Apply Slater's condition to verify strong duality in convex problems
+    \item Recognize various constraint qualifications and their hierarchy
+    \item Construct examples where strong duality fails
+    \item Use strong duality for algorithm design and economic interpretation
+    \item Connect constraint qualifications to KKT conditions and dual attainment
+\end{enumerate}
+
+\section{The Central Question: When is the Duality Gap Zero?}
+
+\subsection{Motivation}
+
+From Lecture 3, we know:
+\begin{itemize}
+    \item \textbf{Weak duality always holds:} $\dstar \leq \pstar$
+    \item The \textbf{duality gap} is $\pstar - \dstar \geq 0$
+    \item When the gap is zero, we have \textbf{strong duality:} $\pstar = \dstar$
+\end{itemize}
+
+\textbf{Key Questions:}
+\begin{enumerate}
+    \item When exactly does strong duality hold?
+    \item Can we verify this condition practically?
+    \item What happens computationally when strong duality holds?
+\end{enumerate}
+
+\subsection{The Importance of Strong Duality}
+
+\begin{theorem}
+If strong duality holds and both primal and dual optima are attained, then any primal-dual optimal pair $(x^*, \lambda^*, \nu^*)$ satisfies the KKT conditions.
+\end{theorem}
+
+\textbf{Conversely:} If KKT conditions hold for a convex problem, then strong duality holds.
+
+This creates a \textbf{unified theory} connecting:
+\begin{itemize}
+    \item Optimality conditions (KKT)
+    \item Duality theory (strong duality)
+    \item Computational methods (primal-dual algorithms)
+\end{itemize}
+
+\section{Strong Duality for Convex Problems}
+
+\subsection{The Master Theorem}
+
+\begin{theorem}[Strong Duality for Convex Problems]
+Consider the convex optimization problem:
+\begin{align}
+\minimize \quad & f(x) \tag{P} \label{eq:convex_problem}\\
+\subject \quad & g_i(x) \leq 0, \quad i = 1, \ldots, m \notag\\
+& Ax = b \notag
+\end{align}
+where $f, g_i$ are convex and $Ax = b$ represents affine equality constraints.
+
+If \textbf{Slater's condition} holds, then strong duality holds: $\pstar = \dstar$.
+\end{theorem}
+
+\subsection{Slater's Condition}
+
+\begin{definition}[Slater's Condition]
+There exists a point $x \in \relint(\operatorname{dom } f)$ such that:
+\[g_i(x) < 0, \quad i = 1, \ldots, m \quad \text{and} \quad Ax = b\]
+\end{definition}
+
+\textbf{Remarks:}
+\begin{enumerate}
+    \item \textbf{Strict inequality} required for inequality constraints
+    \item \textbf{Equality constraints} must still be satisfied exactly
+    \item \textbf{Relative interior} allows for boundary points of the domain
+\end{enumerate}
+
+\textbf{Geometric Interpretation:} Slater's condition ensures the feasible region has ``non-empty interior'' relative to the constraint manifold.
+
+\subsection{Proof Sketch of Strong Duality}
+
+\textbf{Key Idea:} Use the \textbf{separating hyperplane theorem}.
+
+\begin{proof}[Proof Sketch]
+\textbf{Step 1:} Define the set $\mathcal{G} = \{(u, v, t) : g_i(x) \leq u_i, Ax - b = v, f(x) \leq t \text{ for some } x\}$
+
+\textbf{Step 2:} Show that $\mathcal{G}$ is convex (follows from convexity of $f, g_i$)
+
+\textbf{Step 3:} The point $(0, 0, \pstar)$ is on the boundary of $\mathcal{G}$
+
+\textbf{Step 4:} By separating hyperplane theorem, there exists $(\lambda^*, \nu^*, \mu^*) \neq 0$ with $\lambda^* \geq 0$, $\mu^* \geq 0$ such that:
+\[\lambda^{*T} u + \nu^{*T} v + \mu^* t \geq 0\]
+for all $(u, v, t) \in \mathcal{G}$
+
+\textbf{Step 5:} Slater's condition ensures $\mu^* > 0$, allowing normalization
+
+\textbf{Step 6:} This leads to $\dstar \geq \pstar$, combined with weak duality gives $\dstar = \pstar$
+\end{proof}
+
+\section{Refined Slater's Conditions}
+
+\subsection{When Some Constraints are Linear}
+
+\begin{theorem}[Refined Slater's Condition]
+Consider:
+\begin{align}
+\minimize \quad & f(x) \\
+\subject \quad & g_i(x) \leq 0, \quad i = 1, \ldots, k \notag\\
+& a_i^T x \leq b_i, \quad i = k+1, \ldots, m \notag\\
+& Ax = b \notag
+\end{align}
+where $f, g_1, \ldots, g_k$ are convex, and $g_{k+1}, \ldots, g_m$ are linear.
+
+Strong duality holds if there exists $x$ such that:
+\begin{itemize}
+    \item $g_i(x) < 0$ for $i = 1, \ldots, k$ (strict inequality for nonlinear constraints)
+    \item $a_i^T x \leq b_i$ for $i = k+1, \ldots, m$ (weak inequality OK for linear constraints)
+    \item $Ax = b$
+\end{itemize}
+\end{theorem}
+
+\textbf{Practical Importance:} Many real problems have mixed linear/nonlinear constraints.
+
+\subsection{Linear Programming}
+
+\begin{corollary}
+For linear programs, strong duality holds if both primal and dual are feasible.
+\end{corollary}
+
+\begin{proof}
+Linear constraints don't require strict inequality in Slater's condition.
+\end{proof}
+
+\subsection{Quadratic Programming}
+
+\begin{example}[Quadratic Programming]
+Consider the QP:
+\begin{align}
+\minimize \quad & \frac{1}{2}x^T P x + q^T x \\
+\subject \quad & Gx \leq h \notag\\
+& Ax = b \notag
+\end{align}
+with $P \succeq 0$ (convex).
+
+\textbf{Slater's Condition:} Strong duality holds if there exists $x$ with $Gx < h$ and $Ax = b$.
+\end{example}
+
+\section{Examples and Counterexamples}
+
+\subsection{Strong Duality Success Story}
+
+\begin{example}
+Consider:
+\begin{align}
+\minimize \quad & x_1^2 + x_2^2 \\
+\subject \quad & x_1 + x_2 \geq 1 \notag\\
+& x_1, x_2 \geq 0 \notag
+\end{align}
+
+\textbf{Verification of Slater's Condition:}
+\begin{itemize}
+    \item Rewrite as: minimize $x_1^2 + x_2^2$ subject to $-x_1 - x_2 \leq -1$, $-x_1 \leq 0$, $-x_2 \leq 0$
+    \item Try $x = (2, 2)$: $-2 - 2 = -4 < -1$ \checkmark, $-2 < 0$ \checkmark, $-2 < 0$ \checkmark
+    \item \textbf{Slater's condition satisfied} $\Rightarrow$ \textbf{Strong duality holds}
+\end{itemize}
+
+\textbf{Dual Analysis:}
+\[\Lagr(x, \lambda) = x_1^2 + x_2^2 + \lambda_1(-x_1 - x_2 + 1) + \lambda_2(-x_1) + \lambda_3(-x_2)\]
+
+Stationarity: $\frac{\partial \Lagr}{\partial x_1} = 2x_1 - \lambda_1 - \lambda_2 = 0$, $\frac{\partial \Lagr}{\partial x_2} = 2x_2 - \lambda_1 - \lambda_3 = 0$
+
+The dual function calculation leads to $\dstar = \pstar = \frac{1}{2}$.
+\end{example}
+
+\subsection{When Slater's Condition Fails}
+
+\begin{example}
+Consider:
+\begin{align}
+\minimize \quad & x \\
+\subject \quad & x^2 \leq 0 \notag
+\end{align}
+
+\textbf{Analysis:}
+\begin{itemize}
+    \item Constraint $x^2 \leq 0$ implies $x = 0$
+    \item \textbf{No point satisfies $x^2 < 0$} $\Rightarrow$ \textbf{Slater's condition fails}
+    \item Primal optimum: $\pstar = 0$ (at $x^* = 0$)
+\end{itemize}
+
+\textbf{Dual Analysis:}
+\begin{itemize}
+    \item $\Lagr(x, \lambda) = x + \lambda x^2$
+    \item $\frac{\partial \Lagr}{\partial x} = 1 + 2\lambda x = 0$ gives $x = -\frac{1}{2\lambda}$ (for $\lambda > 0$)
+    \item $g(\lambda) = -\frac{1}{2\lambda} + \lambda \frac{1}{4\lambda^2} = -\frac{1}{4\lambda}$
+    \item $\dstar = \sup_{\lambda > 0} g(\lambda) = \sup_{\lambda > 0} \left(-\frac{1}{4\lambda}\right) = 0$
+\end{itemize}
+
+\textbf{Conclusion:} Actually strong duality holds here! This shows Slater's condition is \textbf{sufficient but not necessary}.
+\end{example}
+
+\begin{example}[True Duality Gap]
+Consider:
+\begin{align}
+\minimize \quad & e^x \\
+\subject \quad & x^2 \leq 0 \notag
+\end{align}
+
+Now we have:
+\begin{itemize}
+    \item $\pstar = e^0 = 1$
+    \item The same dual analysis gives $\dstar = 0$
+    \item \textbf{Duality gap:} $\pstar - \dstar = 1 > 0$
+\end{itemize}
+
+\textbf{Why the difference?} The objective function $e^x$ grows too fast compared to $x$.
+\end{example}
+
+\section{Constraint Qualifications Beyond Slater}
+
+\subsection{The Hierarchy of Constraint Qualifications}
+
+For \textbf{non-convex problems}, we need different constraint qualifications:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Constraint Qualification} & \textbf{Acronym} & \textbf{Strength} & \textbf{Guarantees} \\
+\midrule
+Linear Independence CQ & LICQ & Strongest & KKT necessary \\
+Mangasarian-Fromovitz CQ & MFCQ & Strong & KKT necessary \\
+Constant Rank CQ & CRCQ & Medium & KKT necessary \\
+Quasi-normality CQ & QNCQ & Weak & KKT necessary \\
+Slater's Condition & SC & Convex-specific & Strong duality \\
+\bottomrule
+\end{tabular}
+\caption{Hierarchy of Constraint Qualifications}
+\end{table}
+
+\textbf{Relationships:} LICQ $\Rightarrow$ MFCQ $\Rightarrow$ CRCQ $\Rightarrow$ QNCQ
+
+\subsection{Mangasarian-Fromovitz Constraint Qualification (MFCQ)}
+
+\begin{definition}[MFCQ]
+At a feasible point $x^*$, MFCQ holds if:
+\begin{enumerate}
+    \item Gradients of equality constraints are linearly independent: $\{\grad h_j(x^*) : j = 1, \ldots, p\}$ are linearly independent
+    \item There exists a direction $d$ such that:
+    \begin{itemize}
+        \item $\grad h_j(x^*)^T d = 0$ for all $j$ (tangent to equality constraints)
+        \item $\grad g_i(x^*)^T d < 0$ for all $i \in \A(x^*)$ (points into feasible region)
+    \end{itemize}
+\end{enumerate}
+\end{definition}
+
+\textbf{Geometric Meaning:} There exists a feasible direction that strictly improves all active inequality constraints.
+
+\subsection{When MFCQ Implies Strong Duality}
+
+\begin{theorem}
+For convex problems, if MFCQ holds at any feasible point, then strong duality holds.
+\end{theorem}
+
+\begin{proof}[Proof Idea]
+MFCQ implies a generalized Slater's condition through approximation arguments.
+\end{proof}
+
+\section{Applications of Strong Duality}
+
+\subsection{Primal-Dual Algorithms}
+
+When strong duality holds, we can solve primal and dual simultaneously:
+
+\begin{algorithm}[H]
+\caption{Interior-Point Method Framework}
+\begin{algorithmic}[1]
+\While{not converged}
+    \State Take Newton step on primal variables $x$
+    \State Take Newton step on dual variables $(\lambda, \nu)$
+    \State Maintain complementary slackness approximately
+    \State Reduce duality gap to zero
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Sensitivity Analysis}
+
+\begin{theorem}[Envelope Theorem]
+If strong duality holds and the dual optimum is attained, then:
+\[\frac{\partial \pstar}{\partial b_i} = \lambda_i^*\]
+where $b_i$ is the right-hand side of constraint $i$.
+\end{theorem}
+
+\textbf{Economic Interpretation:} $\lambda_i^*$ is the \textbf{shadow price} of constraint $i$.
+
+\subsection{Duality-Based Bounds}
+
+\begin{itemize}
+    \item \textbf{Branch-and-Bound:} Use dual bounds to prune search tree
+    \item \textbf{Cutting Planes:} Generate cuts that tighten dual bounds
+    \item \textbf{Lagrangian Relaxation:} Relax ``difficult'' constraints into objective
+\end{itemize}
+
+\section{Failure of Strong Duality: Pathological Cases}
+
+\subsection{The Fundamental Obstacles}
+
+Strong duality can fail due to:
+\begin{enumerate}
+    \item \textbf{Non-convexity} of the problem
+    \item \textbf{Failure of constraint qualifications}
+    \item \textbf{Pathological geometry} of the feasible region
+\end{enumerate}
+
+\subsection{A Systematic Counterexample}
+
+\begin{example}
+Consider:
+\begin{align}
+\minimize \quad & x_1 \\
+\subject \quad & x_1^2 + x_2^2 \leq 0 \notag\\
+& x_1 \geq 1 \notag
+\end{align}
+
+\textbf{Analysis:}
+\begin{itemize}
+    \item \textbf{Feasible set:} Empty (no point satisfies both constraints)
+    \item \textbf{Primal value:} $\pstar = +\infty$ (infeasible)
+    \item \textbf{Dual analysis:} $\Lagr(x, \lambda, \mu) = x_1 + \lambda(x_1^2 + x_2^2) - \mu(x_1 - 1)$
+\end{itemize}
+
+For $\lambda > 0$: The Lagrangian is unbounded below in $x_2$, so $g(\lambda, \mu) = -\infty$ unless we're careful.
+
+For $\lambda = 0$: $\Lagr(x, 0, \mu) = x_1 - \mu(x_1 - 1) = (1-\mu)x_1 + \mu$
+\begin{itemize}
+    \item If $\mu < 1$: $g(0, \mu) = -\infty$
+    \item If $\mu > 1$: $g(0, \mu) = +\infty$
+    \item If $\mu = 1$: $g(0, 1) = 1$
+\end{itemize}
+
+\textbf{Dual value:} $\dstar = 1 < +\infty = \pstar$
+\end{example}
+
+\subsection{Non-convex Example with Finite Gap}
+
+\begin{example}[Modified from Lecture 3]
+\begin{align}
+\minimize \quad & x^2 \\
+\subject \quad & (x-1)(x-2) \leq 0 \notag
+\end{align}
+
+We computed: $\pstar = 1$, $\dstar = \frac{3}{4}$, gap = $\frac{1}{4}$.
+
+\textbf{Why does strong duality fail?}
+\begin{itemize}
+    \item Problem is convex in $x$
+    \item Constraint $(x-1)(x-2) \leq 0$ defines $x \in [1,2]$
+    \item \textbf{But the constraint function $g(x) = (x-1)(x-2)$ is not convex!}
+\end{itemize}
+
+The constraint function has the wrong curvature, violating our convex optimization framework.
+\end{example}
+
+\section{Practical Verification of Constraint Qualifications}
+
+\subsection{Checking Slater's Condition}
+
+\begin{algorithm}[H]
+\caption{Algorithm for Slater's Condition}
+\begin{algorithmic}[1]
+\State \textbf{Given:} convex problem with constraints $g_i(x) \leq 0$, $Ax = b$
+\State Solve the auxiliary problem:
+\State \quad minimize $s$
+\State \quad subject to $g_i(x) \leq s$ for all $i$
+\State \quad \phantom{subject to} $Ax = b$
+\If{optimal value $s^* < 0$}
+    \State Slater's condition holds
+\Else
+    \State Slater's condition fails
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Checking LICQ}
+
+At a candidate point $x^*$:
+
+\begin{algorithm}[H]
+\caption{Algorithm for LICQ}
+\begin{algorithmic}[1]
+\State Compute gradients $\grad g_i(x^*)$ for all active constraints
+\State Compute gradients $\grad h_j(x^*)$ for all equality constraints
+\State Form matrix $A = [\grad g_i(x^*) : i \in \A(x^*), \grad h_j(x^*) : j \in \{1,\ldots,p\}]$
+\State Check if $\operatorname{rank}(A) = $ number of columns
+\If{yes}
+    \State LICQ holds
+\Else
+    \State LICQ fails
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Checking MFCQ}
+
+More complex, but can be formulated as:
+
+\begin{algorithm}[H]
+\caption{Algorithm for MFCQ}
+\begin{algorithmic}[1]
+\State \textbf{Given:} point $x^*$ and active constraints
+\State Solve: find $d$ such that
+\State \quad $\grad h_j(x^*)^T d = 0$ for all $j$
+\State \quad $\grad g_i(x^*)^T d < 0$ for all $i \in \A(x^*)$
+\If{feasible solution exists}
+    \State MFCQ holds
+\Else
+    \State MFCQ fails
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\section{Exercises}
+
+\subsection{Basic Problems}
+
+\begin{exercise}
+For each problem, determine if Slater's condition holds:
+
+\begin{enumerate}[label=(\alph*)]
+    \item minimize $x^2 + y^2$ subject to $x + y \geq 1$, $x \geq 0$, $y \geq 0$
+    \item minimize $x^2$ subject to $x^3 \leq 0$
+    \item minimize $e^x + e^y$ subject to $x + y \leq 1$, $x \geq 0$, $y \geq 0$
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+Consider the quadratic program:
+\begin{align}
+\minimize \quad & \frac{1}{2}x^T P x + q^T x \\
+\subject \quad & Ax \leq b \notag
+\end{align}
+where $P \succ 0$. Show that strong duality holds if the problem is feasible.
+\end{exercise}
+
+\begin{exercise}
+Verify strong duality for:
+\begin{align}
+\minimize \quad & -\log(x) - \log(y) \\
+\subject \quad & x + y \leq 1 \notag\\
+& x, y > 0 \notag
+\end{align}
+\end{exercise}
+
+\subsection{Intermediate Problems}
+
+\begin{exercise}[Portfolio Optimization]
+For the portfolio problem:
+\begin{align}
+\minimize \quad & \frac{1}{2}x^T \Sigma x \\
+\subject \quad & \mu^T x \geq r \notag\\
+& \mathbf{1}^T x = 1 \notag\\
+& x \geq 0 \notag
+\end{align}
+
+\begin{enumerate}[label=(\alph*)]
+    \item When does Slater's condition hold?
+    \item What if we require $x_i \geq 0.01$ instead of $x_i \geq 0$?
+    \item Economic interpretation when strong duality holds?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Geometric Optimization]
+Consider finding the largest ellipse inscribed in a polytope:
+\begin{align}
+\maximize \quad & \log \det(P) \\
+\subject \quad & \|P a_i\|_2 + a_i^T x \leq b_i, \quad i = 1, \ldots, m \notag\\
+& P \succ 0 \notag
+\end{align}
+
+Show this satisfies Slater's condition when the polytope has non-empty interior.
+\end{exercise}
+
+\begin{exercise}[SVM Strong Duality]
+For the support vector machine:
+\begin{align}
+\minimize \quad & \frac{1}{2}\|w\|^2 + C\sum_{i=1}^n \xi_i \\
+\subject \quad & y_i(w^T x_i + b) \geq 1 - \xi_i \notag\\
+& \xi_i \geq 0 \notag
+\end{align}
+
+Verify Slater's condition and conclude strong duality holds.
+\end{exercise}
+
+\subsection{Theoretical Problems}
+
+\begin{exercise}[Necessity of Constraint Qualifications]
+Construct an example where:
+\begin{enumerate}[label=(\alph*)]
+    \item The problem is convex
+    \item Strong duality fails
+    \item No standard constraint qualification holds
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[LICQ vs MFCQ]
+Give an example where MFCQ holds but LICQ fails. Show that KKT conditions still provide necessary conditions for optimality.
+\end{exercise}
+
+\begin{exercise}[Slater's Condition Variations]
+Prove that for the problem:
+\begin{align}
+\minimize \quad & f(x) \\
+\subject \quad & g_i(x) \leq 0, \quad i = 1, \ldots, k \notag\\
+& h_j(x) = 0, \quad j = 1, \ldots, p \notag
+\end{align}
+
+strong duality holds if there exists $x$ such that $g_i(x) < 0$ for all $i$ and $h_j(x) = 0$ for all $j$, and $f, g_i$ are convex, $h_j$ are affine.
+\end{exercise}
+
+\begin{exercise}[Dual Attainment]
+Show that if strong duality holds for a convex problem and the primal optimum is finite, then the dual optimum is attained (i.e., there exists $(\lambda^*, \nu^*)$ such that $\dstar = g(\lambda^*, \nu^*)$).
+\end{exercise}
+
+\section{Further Reading}
+
+\begin{enumerate}
+    \item \textbf{Boyd, S. \& Vandenberghe, L.} \textit{Convex Optimization}, Chapter 5.4-5.6
+    \item \textbf{Rockafellar, R.T.} \textit{Convex Analysis}, Chapters 28-31
+    \item \textbf{Bertsekas, D.P.} \textit{Nonlinear Programming}, Chapter 6.3-6.4
+\end{enumerate}
+
+\section{Preparation for Next Lecture}
+
+\textbf{Looking Ahead to Week 3:}
+We'll transition from Lagrangian duality to the more general \textbf{Fenchel duality} framework, which requires:
+
+\begin{enumerate}
+    \item \textbf{Convex analysis foundations:} convex sets, convex functions, subdifferentials
+    \item \textbf{Conjugate functions:} the Fenchel-Legendre transform
+    \item \textbf{Separation theorems:} supporting hyperplanes and their duality implications
+\end{enumerate}
+
+\textbf{Key Questions:}
+\begin{itemize}
+    \item How does Lagrangian duality fit into the broader convex analysis framework?
+    \item What is the ``natural'' dual of a convex function?
+    \item How do we handle problems that don't fit the standard constrained optimization format?
+\end{itemize}
+
+\textbf{Next Time:} We'll start building the convex analysis toolkit needed for Fenchel duality theory.
+
+\end{document}

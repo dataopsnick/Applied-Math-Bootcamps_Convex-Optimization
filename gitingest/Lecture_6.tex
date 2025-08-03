@@ -1,0 +1,634 @@
+\documentclass[11pt,a4paper]{article}
+
+% Essential packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{color}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+% Page setup
+\geometry{margin=1in}
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Week 3, Lecture 6}
+\lhead{Duality in Optimization}
+\cfoot{\thepage}
+
+% Custom theorem environments
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{exercise}[theorem]{Exercise}
+\newtheorem{remark}[theorem]{Remark}
+
+% Custom colors
+\definecolor{darkblue}{rgb}{0,0,0.5}
+\definecolor{darkgreen}{rgb}{0,0.5,0}
+\definecolor{darkred}{rgb}{0.5,0,0}
+
+% Hyperlink setup
+\hypersetup{
+    colorlinks=true,
+    linkcolor=darkblue,
+    citecolor=darkgreen,
+    urlcolor=darkblue
+}
+
+% Custom commands
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\S}{\mathbb{S}}
+\newcommand{\minimize}{\operatorname{minimize}}
+\newcommand{\maximize}{\operatorname{maximize}}
+\newcommand{\subject}{\operatorname{subject\ to}}
+\newcommand{\grad}{\nabla}
+\newcommand{\Lagr}{\mathcal{L}}
+\newcommand{\relint}{\operatorname{relint}}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\cont}{\operatorname{cont}}
+\newcommand{\dom}{\operatorname{dom}}
+\newcommand{\epi}{\operatorname{epi}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\supx}{\sup_x}
+\newcommand{\infx}{\inf_x}
+\newcommand{\prox}{\operatorname{prox}}
+\newcommand{\proj}{\operatorname{proj}}
+\newcommand{\sign}{\operatorname{sign}}
+
+\title{\textbf{Duality in Optimization: A Deep Dive} \\
+       \large Week 3, Lecture 6: Conjugate Functions and Subdifferentials}
+\author{Course Notes}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This lecture introduces the fundamental concepts of conjugate functions and subdifferentials, which provide the mathematical foundation for Fenchel duality theory. We explore how supporting hyperplanes lead naturally to the Fenchel conjugate, develop the theory of subdifferentials for non-smooth optimization, and establish the deep connections between these concepts. Key topics include the Fenchel-Young inequality, Moreau's theorem, subdifferential calculus rules, and proximal operators. These tools extend optimization theory beyond the differentiable case and provide the foundation for modern convex optimization algorithms.
+\end{abstract}
+
+\section{Learning Objectives}
+
+By the end of this lecture, students will be able to:
+\begin{enumerate}
+    \item Compute Fenchel conjugates of common functions
+    \item Understand and apply the geometric interpretation of conjugate functions
+    \item Use subdifferentials to characterize optimality in non-smooth optimization
+    \item Apply subdifferential calculus rules to composite functions
+    \item Connect conjugate functions to supporting hyperplanes and duality
+    \item Understand Moreau's theorem and the bidual relationship
+\end{enumerate}
+
+\section{From Supporting Hyperplanes to Conjugate Functions}
+
+\subsection{Motivation: The Dual of a Function}
+
+In Lecture 5, we saw that supporting hyperplanes are fundamental to convex analysis. Now we ask:
+
+\textbf{Can we associate a ``dual function'' to any convex function $f$?}
+
+\textbf{Geometric Intuition:} For each slope $y$, find the supporting hyperplane of $f$ with that slope, and record its $y$-intercept.
+
+\textbf{Mathematical Formulation:} The \textbf{Fenchel conjugate} captures this idea precisely.
+
+\subsection{The Key Insight}
+
+For a convex function $f$, each supporting hyperplane at point $x$ can be written as:
+\[\text{graph}(f) \text{ lies above } \{(u, t) : t = y^T u + b\}\]
+
+where $y = \grad f(x)$ (if $f$ is differentiable) and $b = f(x) - y^T x$.
+
+\textbf{Rearranging:} $b = f(x) - y^T x$ means the $y$-intercept is $f(x) - y^T x$.
+
+\textbf{Taking the supremum:} To find the ``best'' (highest) $y$-intercept for slope $y$:
+\[f^*(y) = \supx \{y^T x - f(x)\}\]
+
+This is the \textbf{Fenchel conjugate}!
+
+\section{The Fenchel Conjugate}
+
+\subsection{Definition}
+
+\begin{definition}[Fenchel Conjugate]
+For a function $f: \R^n \to \R \cup \{+\infty\}$, the \textbf{Fenchel conjugate} (or \textbf{convex conjugate}) is:
+\[f^*(y) = \supx \{y^T x - f(x)\}\]
+\end{definition}
+
+\textbf{Domain:} $\dom f^* = \{y : f^*(y) < +\infty\}$
+
+\textbf{Alternative Names:} Legendre transform, Legendre-Fenchel transform
+
+\subsection{Geometric Interpretation}
+
+\textbf{For each $y$:} $f^*(y)$ is the maximum ``gap'' between the linear function $y^T x$ and $f(x)$
+
+\textbf{Graphically:}
+\begin{itemize}
+    \item Consider all lines with slope $y$: $\{(x,t) : t = y^T x + c\}$
+    \item Find the largest $c$ such that the line lies below $\epi(f)$
+    \item Then $f^*(y) = c$
+\end{itemize}
+
+\textbf{Supporting Hyperplane View:} $f^*(y)$ is the $y$-intercept of the supporting hyperplane to $\epi(f)$ with normal vector $(y, -1)$.
+
+\subsection{Basic Properties}
+
+\begin{theorem}[Properties of Conjugate]
+For any function $f$:
+\begin{enumerate}
+    \item \textbf{Always convex:} $f^*$ is convex (even if $f$ is not!)
+    \item \textbf{Always closed:} $f^*$ is lower semicontinuous
+    \item \textbf{Fenchel-Young inequality:} $f(x) + f^*(y) \geq y^T x$ for all $x, y$
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof of Convexity]
+$f^*(y)$ is the pointwise supremum of affine functions $g_x(y) = y^T x - f(x)$. Since affine functions are convex, their pointwise supremum is convex.
+\end{proof}
+
+\begin{proof}[Proof of Fenchel-Young]
+By definition, $f^*(y) \geq y^T x - f(x)$ for all $x$.
+\end{proof}
+
+\subsection{Examples of Conjugate Functions}
+
+\begin{example}[Quadratic Function]
+Let $f(x) = \frac{1}{2}x^T Q x$ where $Q \succ 0$.
+
+\[f^*(y) = \supx \left\{y^T x - \frac{1}{2}x^T Q x\right\}\]
+
+Taking the derivative: $\frac{d}{dx}[y^T x - \frac{1}{2}x^T Q x] = y - Qx = 0 \Rightarrow x^* = Q^{-1}y$
+
+Therefore: $f^*(y) = y^T Q^{-1} y - \frac{1}{2}y^T Q^{-1} Q Q^{-1} y = \frac{1}{2}y^T Q^{-1} y$
+\end{example}
+
+\begin{example}[Norm Functions]
+For $f(x) = \|x\|_p$ where $p > 1$:
+\[f^*(y) = \begin{cases}
+0 & \text{if } \|y\|_q \leq 1 \\
++\infty & \text{otherwise}
+\end{cases}\]
+where $\frac{1}{p} + \frac{1}{q} = 1$ (Hölder conjugates).
+\end{example}
+
+\begin{proof}[Proof Idea]
+Use Hölder's inequality: $y^T x \leq \|y\|_q \|x\|_p$.
+\end{proof}
+
+\begin{example}[Exponential Function]
+Let $f(x) = e^x$ on $\R$.
+
+\[f^*(y) = \supx \{yx - e^x\}\]
+
+Taking derivative: $y - e^x = 0 \Rightarrow x^* = \log y$ (for $y > 0$)
+
+Therefore: $f^*(y) = \begin{cases}
+y \log y - y & \text{if } y > 0 \\
+0 & \text{if } y = 0 \\
++\infty & \text{if } y < 0
+\end{cases}$
+\end{example}
+
+\begin{example}[Indicator Function]
+Let $f(x) = I_C(x)$ where $C$ is convex.
+
+\[f^*(y) = \sup_{x \in C} y^T x = \sigma_C(y)\]
+
+This is the \textbf{support function} of $C$!
+\end{example}
+
+\section{Subdifferentials}
+
+\subsection{Definition and Motivation}
+
+\textbf{Problem:} For non-smooth convex functions, gradients don't exist everywhere.
+
+\textbf{Example:} $f(x) = |x|$ is not differentiable at $x = 0$.
+
+\textbf{Solution:} Generalize the derivative concept using \textbf{subdifferentials}.
+
+\begin{definition}[Subdifferential]
+For a convex function $f$ and point $x \in \dom f$, the \textbf{subdifferential} is:
+\[\partial f(x) = \{g \in \R^n : f(y) \geq f(x) + g^T(y - x) \text{ for all } y\}\]
+\end{definition}
+
+\textbf{Elements:} $g \in \partial f(x)$ are called \textbf{subgradients}.
+
+\subsection{Geometric Interpretation}
+
+\textbf{Subgradients} are slopes of \textbf{supporting hyperplanes} to the epigraph of $f$ at $(x, f(x))$.
+
+\textbf{Key Insight:}
+\begin{itemize}
+    \item If $f$ is differentiable at $x$: $\partial f(x) = \{\grad f(x)\}$ (singleton)
+    \item If $f$ is not differentiable at $x$: $\partial f(x)$ contains multiple subgradients
+\end{itemize}
+
+\textbf{Visual:} The subdifferential captures all possible ``slopes'' of the function at a point.
+
+\subsection{Examples of Subdifferentials}
+
+\begin{example}[Absolute Value]
+For $f(x) = |x|$:
+\[\partial f(x) = \begin{cases}
+\{-1\} & \text{if } x < 0 \\
+[-1, 1] & \text{if } x = 0 \\
+\{1\} & \text{if } x > 0
+\end{cases}\]
+\end{example}
+
+\begin{example}[Max Function]
+For $f(x) = \max\{x_1, x_2\}$:
+\[\partial f(x) = \begin{cases}
+\{(1, 0)\} & \text{if } x_1 > x_2 \\
+\{(0, 1)\} & \text{if } x_1 < x_2 \\
+\conv\{(1,0), (0,1)\} & \text{if } x_1 = x_2
+\end{cases}\]
+\end{example}
+
+\begin{example}[Norm Functions]
+For $f(x) = \|x\|_2$:
+\[\partial f(x) = \begin{cases}
+\left\{\frac{x}{\|x\|_2}\right\} & \text{if } x \neq 0 \\
+\{g : \|g\|_2 \leq 1\} & \text{if } x = 0
+\end{cases}\]
+\end{example}
+
+\subsection{Properties of Subdifferentials}
+
+\begin{theorem}[Basic Properties]
+\begin{enumerate}
+    \item \textbf{Non-empty:} If $x \in \operatorname{int}(\dom f)$, then $\partial f(x) \neq \emptyset$
+    \item \textbf{Convex and closed:} $\partial f(x)$ is always a convex, closed set
+    \item \textbf{Bounded:} If $x \in \operatorname{int}(\dom f)$, then $\partial f(x)$ is bounded
+    \item \textbf{Optimality:} $x^*$ minimizes $f$ if and only if $0 \in \partial f(x^*)$
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof of Optimality]
+\begin{itemize}
+    \item ($\Rightarrow$) If $x^*$ minimizes $f$, then $f(y) \geq f(x^*)$ for all $y$, so $0 \in \partial f(x^*)$
+    \item ($\Leftarrow$) If $0 \in \partial f(x^*)$, then $f(y) \geq f(x^*) + 0^T(y - x^*) = f(x^*)$ for all $y$
+\end{itemize}
+\end{proof}
+
+\section{The Connection: Conjugates and Subdifferentials}
+
+\subsection{The Fundamental Relationship}
+
+\begin{theorem}[Conjugate-Subdifferential Relationship]
+For a convex function $f$:
+\[y \in \partial f(x) \iff x \in \partial f^*(y) \iff f(x) + f^*(y) = y^T x\]
+\end{theorem}
+
+\textbf{Geometric Meaning:} $(x, y)$ are ``conjugate points'' where the Fenchel-Young inequality becomes an equality.
+
+\begin{proof}
+\begin{itemize}
+    \item $y \in \partial f(x)$ means $f(z) \geq f(x) + y^T(z - x)$ for all $z$
+    \item Rearranging: $y^T x - f(x) \geq y^T z - f(z)$ for all $z$
+    \item Taking supremum over $z$: $y^T x - f(x) \geq f^*(y)$
+    \item But Fenchel-Young gives: $f^*(y) \geq y^T x - f(x)$
+    \item Therefore: $f^*(y) = y^T x - f(x)$, i.e., $f(x) + f^*(y) = y^T x$
+\end{itemize}
+\end{proof}
+
+\subsection{Computing Conjugates via Subdifferentials}
+
+\textbf{Recipe for Computing $f^*$:}
+\begin{enumerate}
+    \item For given $y$, solve $y \in \partial f(x)$ to find $x(y)$
+    \item Then $f^*(y) = y^T x(y) - f(x(y))$
+\end{enumerate}
+
+\begin{example}
+For $f(x) = \frac{1}{2}x^2$:
+\begin{itemize}
+    \item $\partial f(x) = \{x\}$, so $y \in \partial f(x)$ means $y = x$
+    \item Therefore $x(y) = y$ and $f^*(y) = y \cdot y - \frac{1}{2}y^2 = \frac{1}{2}y^2$
+\end{itemize}
+\end{example}
+
+\subsection{Moreau's Theorem (The Bidual)}
+
+\begin{definition}[Bidual]
+The \textbf{bidual} or \textbf{biconjugate} is $f^{**} = (f^*)^*$.
+\end{definition}
+
+\begin{theorem}[Moreau's Theorem]
+For any function $f$:
+\[f^{**} = \cl \conv(f)\]
+where $\cl \conv(f)$ is the \textbf{closed convex hull} of $f$.
+\end{theorem}
+
+\begin{corollary}
+If $f$ is convex and lower semicontinuous, then $f^{**} = f$.
+\end{corollary}
+
+\textbf{Interpretation:} The conjugate operation ``convexifies'' and ``closes'' functions.
+
+\section{Subdifferential Calculus}
+
+\subsection{Sum Rule}
+
+\begin{theorem}[Sum Rule]
+If $f$ and $g$ are convex and there exists a point where both are finite and one is continuous, then:
+\[\partial(f + g)(x) = \partial f(x) + \partial g(x)\]
+\end{theorem}
+
+\textbf{Warning:} The qualification condition is essential! Without it, the rule can fail.
+
+\begin{example}
+Let $f(x) = x$ and $g(x) = -x$ on $\R$. Then $(f + g)(x) = 0$, so $\partial(f + g)(x) = \{0\}$. But $\partial f(x) + \partial g(x) = \{1\} + \{-1\} = \{0\}$. Here it works, but consider...
+\end{example}
+
+\textbf{Counterexample:} Let $f(x) = I_{[0,\infty)}(x)$ and $g(x) = I_{(-\infty,0]}(x)$. Then $(f + g)(x) = I_{\{0\}}(x)$, but the domains don't have relative interior overlap.
+
+\subsection{Chain Rule}
+
+\begin{theorem}[Chain Rule]
+Let $g: \R^n \to \R^m$ be affine: $g(x) = Ax + b$. Then:
+\[\partial(f \circ g)(x) = A^T \partial f(g(x))\]
+\end{theorem}
+
+\begin{example}
+For $f(x) = \|x\|_2$ and $g(x) = Ax$:
+\[\partial \|Ax\|_2 = A^T \partial \|Ax\|_2 = A^T \frac{Ax}{\|Ax\|_2} \quad (\text{if } Ax \neq 0)\]
+\end{example}
+
+\subsection{Max Rule}
+
+\begin{theorem}[Max Rule]
+For $f(x) = \max_{i \in I} f_i(x)$ where $I$ is finite:
+\[\partial f(x) = \conv\left\{\bigcup_{i \in I(x)} \partial f_i(x)\right\}\]
+where $I(x) = \{i : f_i(x) = f(x)\}$ is the \textbf{active index set}.
+\end{theorem}
+
+\begin{example}
+For $f(x_1, x_2) = \max\{x_1, x_2\}$:
+\begin{itemize}
+    \item If $x_1 > x_2$: $\partial f(x) = \{(1, 0)\}$
+    \item If $x_1 < x_2$: $\partial f(x) = \{(0, 1)\}$
+    \item If $x_1 = x_2$: $\partial f(x) = \conv\{(1,0), (0,1)\} = \{(\lambda, 1-\lambda) : \lambda \in [0,1]\}$
+\end{itemize}
+\end{example}
+
+\section{Applications and Algorithms}
+
+\subsection{Non-smooth Optimization}
+
+\textbf{Subgradient Method:}
+\begin{algorithm}[H]
+\caption{Subgradient Method}
+\begin{algorithmic}[1]
+\State \textbf{Input:} convex function $f$, starting point $x_0$
+\For{$k = 0, 1, 2, \ldots$}
+    \State Choose $g_k \in \partial f(x_k)$
+    \State $x_{k+1} = x_k - \alpha_k g_k$ \Comment{step size $\alpha_k > 0$}
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Convergence:} Under appropriate step size rules, $f(x_k) \to f^*$.
+
+\subsection{Proximal Operators}
+
+\begin{definition}[Proximal Operator]
+For a convex function $f$:
+\[\prox_f(x) = \arg\min_z \left\{f(z) + \frac{1}{2}\|z - x\|^2\right\}\]
+\end{definition}
+
+\begin{theorem}
+\[z = \prox_f(x) \iff x - z \in \partial f(z)\]
+\end{theorem}
+
+\textbf{Examples:}
+\begin{itemize}
+    \item $\prox_{I_C}(x) = \proj_C(x)$ (projection onto $C$)
+    \item $\prox_{\|\cdot\|_1}(x) = \sign(x) \max\{|x| - 1, 0\}$ (soft thresholding)
+\end{itemize}
+
+\subsection{Conjugate Computation Techniques}
+
+\textbf{Method 1: Direct Optimization}
+For simple $f$, solve $\supx \{y^T x - f(x)\}$ analytically.
+
+\textbf{Method 2: Subdifferential Inversion}
+Solve $y \in \partial f(x)$ for $x(y)$, then $f^*(y) = y^T x(y) - f(x(y))$.
+
+\textbf{Method 3: Conjugate Rules}
+Use properties like:
+\begin{itemize}
+    \item $(f + g)^* = f^* \square g^*$ (infimal convolution, when applicable)
+    \item $(\alpha f)^*(y) = \alpha f^*(y/\alpha)$ for $\alpha > 0$
+    \item $(f \circ A)^*(y) = f^*(A^T y)$ for linear $A$
+\end{itemize}
+
+\section{Examples and Computations}
+
+\subsection{Computing Complex Conjugates}
+
+\begin{example}[Log-Sum-Exp]
+For $f(x) = \log(\sum_{i=1}^n e^{x_i})$:
+
+The subdifferential condition $y \in \partial f(x)$ gives:
+\[y_i = \frac{e^{x_i}}{\sum_{j=1}^n e^{x_j}}\]
+
+This means $y$ is on the probability simplex: $y \geq 0$, $\sum_i y_i = 1$.
+
+For such $y$, solving for $x$: $x_i = \log y_i + c$ where $c$ is chosen so the constraint is satisfied.
+
+After calculation: $f^*(y) = \sum_{i=1}^n y_i \log y_i$ (negative entropy) if $y$ is on the simplex, $+\infty$ otherwise.
+\end{example}
+
+\begin{example}[Matrix Functions]
+For $f(X) = -\log \det(X)$ on $\S_{++}^n$:
+
+Using matrix calculus: $\grad f(X) = -X^{-1}$
+
+The subdifferential condition $Y \in \partial f(X)$ gives $Y = -X^{-1}$, so $X = -Y^{-1}$.
+
+Therefore: $f^*(Y) = -\log \det(-Y^{-1}) - \tr(Y \cdot (-Y^{-1})) = \log \det(-Y) + n$ for $Y \prec 0$.
+\end{example}
+
+\subsection{Computational Challenges}
+
+\textbf{Challenge 1:} Not all conjugates have closed form
+\textbf{Challenge 2:} Subdifferential calculus rules have qualification conditions
+\textbf{Challenge 3:} Numerical computation of conjugates can be unstable
+
+\textbf{Solutions:}
+\begin{itemize}
+    \item Approximation methods (sampling, discretization)
+    \item Specialized algorithms for specific function classes
+    \item Dual methods that avoid explicit conjugate computation
+\end{itemize}
+
+\section{Preview: Connection to Fenchel Duality}
+
+\subsection{The Setup}
+
+Consider the \textbf{primal problem:}
+\[p^* = \infx \{f(x) + g(Ax)\}\]
+
+where $f$ and $g$ are convex.
+
+\textbf{Key Insight:} We can use conjugate functions to construct a dual problem without explicit constraints!
+
+\subsection{The Fenchel Dual}
+
+The \textbf{Fenchel dual problem} is:
+\[d^* = \sup_y \{-f^*(-A^T y) - g^*(y)\}\]
+
+\textbf{Connection:} This generalizes Lagrangian duality to problems without explicit constraint format.
+
+\subsection{The Duality Relationship}
+
+\textbf{Weak Duality:} Always $d^* \leq p^*$
+
+\textbf{Strong Duality:} Under regularity conditions (related to the qualification conditions we've seen), $d^* = p^*$.
+
+\textbf{Next Lecture:} We'll develop this theory completely and see how it unifies all duality concepts!
+
+\section{Exercises}
+
+\subsection{Basic Problems}
+
+\begin{exercise}
+Compute the conjugates of:
+\begin{enumerate}[label=(\alph*)]
+    \item $f(x) = ax + b$ (affine function)
+    \item $f(x) = \frac{1}{2}x^2 + qx + r$ (quadratic)
+    \item $f(x) = |x|$ (absolute value)
+    \item $f(x) = e^{ax}$ for $a \neq 0$
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+Find the subdifferentials of:
+\begin{enumerate}[label=(\alph*)]
+    \item $f(x) = |x_1| + |x_2|$ ($\ell_1$ norm)
+    \item $f(x) = \max\{0, x\}$ (ReLU function)
+    \item $f(x_1, x_2) = \max\{x_1, x_2, 0\}$
+    \item $f(x) = I_{[0,1]}(x)$ (indicator of $[0,1]$)
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+For $f(x) = \frac{1}{2}\|x\|^2$, verify that $f^* = f$ by direct computation.
+\end{exercise}
+
+\subsection{Intermediate Problems}
+
+\begin{exercise}[Support Functions]
+For a convex set $C$, its support function is $\sigma_C(y) = \sup_{x \in C} y^T x$.
+\begin{enumerate}[label=(\alph*)]
+    \item Show that $\sigma_C = (I_C)^*$ where $I_C$ is the indicator of $C$
+    \item Compute $\sigma_C$ for $C = \{x : \|x\|_2 \leq 1\}$
+    \item Show that $C = \{x : y^T x \leq \sigma_C(y) \text{ for all } y\}$
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Moreau Envelope]
+The Moreau envelope of $f$ is $f_\lambda(x) = \infx \{f(z) + \frac{1}{2\lambda}\|z - x\|^2\}$.
+\begin{enumerate}[label=(\alph*)]
+    \item Show that $f_\lambda$ is convex and differentiable with $\grad f_\lambda(x) = \frac{1}{\lambda}(x - \prox_{\lambda f}(x))$
+    \item Compute $f_\lambda$ explicitly when $f(x) = |x|$
+    \item Show that $f_\lambda \to f$ pointwise as $\lambda \to 0^+$
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Conjugate of Composition]
+For $f(x) = g(\|x\|_2)$ where $g: [0,\infty) \to \R$ is convex and increasing:
+\begin{enumerate}[label=(\alph*)]
+    \item Show that $f^*(y) = g^*(\|y\|_2)$
+    \item Apply this to compute $(x \mapsto \|x\|_p)^*$ for $p > 1$
+    \item What happens when $p = 1$?
+\end{enumerate}
+\end{exercise}
+
+\subsection{Theoretical Problems}
+
+\begin{exercise}[Bidual Theorem Proof]
+Prove Moreau's theorem: $f^{**} = \cl \conv(f)$ for any function $f$.
+Hint: Show both $f^{**} \leq \cl \conv(f)$ and $f^{**} \geq \cl \conv(f)$.
+\end{exercise}
+
+\begin{exercise}[Subdifferential Sum Rule]
+\begin{enumerate}[label=(\alph*)]
+    \item Give an example where $\partial(f + g)(x) \neq \partial f(x) + \partial g(x)$
+    \item Prove the sum rule under the assumption that $\relint(\dom f) \cap \relint(\dom g) \neq \emptyset$
+    \item Show this condition is necessary by constructing a counterexample when it fails
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Conjugate Duality]
+For convex $f$ and $g$, define the \textbf{infimal convolution}: $(f \square g)(x) = \infx \{f(z) + g(x - z)\}$.
+\begin{enumerate}[label=(\alph*)]
+    \item Show that $(f \square g)^* = f^* + g^*$
+    \item Use this to prove that $(\alpha f)^*(y) = \alpha f^*(y/\alpha)$ for $\alpha > 0$
+    \item Find conditions under which $(f + g)^* = f^* \square g^*$
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Non-convex Extensions]
+\begin{enumerate}[label=(\alph*)]
+    \item For non-convex $f$, show that $f^{**} \leq f$ always
+    \item Give an example where $f^{**} < f$ strictly
+    \item Interpret this geometrically: what does $f^{**}$ represent for non-convex $f$?
+\end{enumerate}
+\end{exercise}
+
+\section{Further Reading}
+
+\begin{enumerate}
+    \item \textbf{Rockafellar, R.T.} \textit{Convex Analysis}, Chapters 12, 23-26
+    \item \textbf{Borwein, J.M. \& Lewis, A.S.} \textit{Convex Analysis and Nonlinear Optimization}, Chapters 2-4
+    \item \textbf{Bauschke, H.H. \& Combettes, P.L.} \textit{Convex Analysis and Monotone Operator Theory in Hilbert Spaces}, Chapters 13-16
+\end{enumerate}
+
+\section{Preparation for Next Lecture}
+
+\textbf{Coming Up: Fenchel Duality Theorem}
+
+Building on today's foundation, we'll develop:
+
+\begin{enumerate}
+    \item \textbf{Fenchel Duality Theorem:} The general duality framework using conjugates
+    \item \textbf{Constraint Qualifications:} When strong duality holds for Fenchel duality
+    \item \textbf{Applications:} How this unifies Lagrangian duality, LP duality, and more
+    \item \textbf{Algorithms:} Primal-dual methods based on Fenchel duality
+\end{enumerate}
+
+\textbf{Key Questions:}
+\begin{itemize}
+    \item How does Fenchel duality generalize everything we've learned?
+    \item What are the constraint qualifications for strong Fenchel duality?
+    \item How do we solve optimization problems using Fenchel duality?
+\end{itemize}
+
+\textbf{Next Time:} We'll see the complete picture of how conjugate functions provide the ultimate foundation for all duality theory in optimization!
+
+\end{document}

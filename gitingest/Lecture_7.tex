@@ -1,0 +1,591 @@
+\documentclass[11pt,a4paper]{article}
+
+% Essential packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{color}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+% Page setup
+\geometry{margin=1in}
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Week 4, Lecture 7}
+\lhead{Duality in Optimization}
+\cfoot{\thepage}
+
+% Custom theorem environments
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{exercise}[theorem]{Exercise}
+\newtheorem{remark}[theorem]{Remark}
+
+% Custom colors
+\definecolor{darkblue}{rgb}{0,0,0.5}
+\definecolor{darkgreen}{rgb}{0,0.5,0}
+\definecolor{darkred}{rgb}{0.5,0,0}
+
+% Hyperlink setup
+\hypersetup{
+    colorlinks=true,
+    linkcolor=darkblue,
+    citecolor=darkgreen,
+    urlcolor=darkblue
+}
+
+% Custom commands
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\S}{\mathbb{S}}
+\newcommand{\minimize}{\operatorname{minimize}}
+\newcommand{\maximize}{\operatorname{maximize}}
+\newcommand{\subject}{\operatorname{subject\ to}}
+\newcommand{\grad}{\nabla}
+\newcommand{\Lagr}{\mathcal{L}}
+\newcommand{\relint}{\operatorname{relint}}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\cont}{\operatorname{cont}}
+\newcommand{\dom}{\operatorname{dom}}
+\newcommand{\epi}{\operatorname{epi}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\supx}{\sup_x}
+\newcommand{\infx}{\inf_x}
+\newcommand{\supy}{\sup_{y^*}}
+\newcommand{\prox}{\operatorname{prox}}
+\newcommand{\proj}{\operatorname{proj}}
+\newcommand{\sign}{\operatorname{sign}}
+\newcommand{\core}{\operatorname{core}}
+\newcommand{\Int}{\operatorname{int}}
+
+\title{\textbf{Duality in Optimization: A Deep Dive} \\
+       \large Week 4, Lecture 7: Fenchel Duality Theory}
+\author{Course Notes}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This lecture presents Fenchel duality as the ultimate generalization of duality theory in optimization. We develop the Fenchel duality theorem using conjugate functions, show how it unifies all classical duality theories, and explore its connections to perturbation theory and sensitivity analysis. Key topics include the general Fenchel framework, constraint qualifications for strong duality, applications to machine learning and signal processing, and computational methods based on Fenchel duality. This theory provides the most general foundation for understanding duality in optimization and connects geometric intuition with modern algorithmic approaches.
+\end{abstract}
+
+\section{Learning Objectives}
+
+By the end of this lecture, students will be able to:
+\begin{enumerate}
+    \item State and apply the Fenchel duality theorem
+    \item Understand how Fenchel duality generalizes Lagrangian duality
+    \item Derive dual problems using conjugate functions
+    \item Apply constraint qualifications for strong Fenchel duality
+    \item Connect Fenchel duality to perturbation theory and sensitivity analysis
+    \item Solve optimization problems using Fenchel duality methods
+\end{enumerate}
+
+\section{The Ultimate Generalization: Why Fenchel Duality?}
+
+\subsection{Limitations of Previous Approaches}
+
+\textbf{Lagrangian Duality} (Weeks 1-2): Great for constrained optimization
+\[\min f(x) \text{ s.t. } g_i(x) \leq 0, h_j(x) = 0\]
+
+\textbf{Limitations:}
+\begin{enumerate}
+    \item \textbf{Format dependence:} Requires explicit constraint format
+    \item \textbf{Artificial constraints:} Sometimes we force problems into this format
+    \item \textbf{Limited scope:} What about $\min_x \{f(x) + g(Ax) + h(Bx)\}$?
+\end{enumerate}
+
+\subsection{The Fenchel Framework}
+
+\textbf{Key Insight:} Many optimization problems can be written as:
+\[\infx \{f(x) + g(Lx)\}\]
+
+where:
+\begin{itemize}
+    \item $f: X \to \R \cup \{+\infty\}$ and $g: Y \to \R \cup \{+\infty\}$ are convex
+    \item $L: X \to Y$ is a linear operator
+    \item $X, Y$ are Banach spaces (often just $\R^n, \R^m$)
+\end{itemize}
+
+\textbf{Examples:}
+\begin{enumerate}
+    \item \textbf{Unconstrained:} $f(x) + 0 \cdot x$ (take $g \equiv 0$, $L = 0$)
+    \item \textbf{Constrained:} $f(x) + I_C(x)$ (take $g = I_C$, $L = \text{identity}$)
+    \item \textbf{Composite:} $f(x) + g(Ax)$ (exactly this format!)
+    \item \textbf{Regularized:} $\|Ax - b\|^2 + \lambda\|x\|_1$ (split into $f$ and $g$ parts)
+\end{enumerate}
+
+\subsection{The Power of Conjugate Functions}
+
+\textbf{From Week 3, Lecture 6:} We learned that every convex function $h$ has a ``natural dual'' $h^*$.
+
+\textbf{Fenchel's Insight:} Use conjugate functions to construct duals without explicit Lagrangian formulation!
+
+\textbf{Preview:} The dual problem will be:
+\[\supy \{-f^*(-L^* y^*) - g^*(y^*)\}\]
+where $L^*$ is the adjoint of $L$.
+
+\section{The Fenchel Duality Theorem}
+
+\subsection{Problem Setup}
+
+\begin{definition}[Fenchel Primal-Dual Problems]
+\textbf{Primal Problem:}
+\[p = \infx \{f(x) + g(Lx)\} \tag{P}\]
+
+\textbf{Dual Problem:}
+\[d = \supy \{-f^*(-L^* y^*) - g^*(y^*)\} \tag{D}\]
+
+where:
+\begin{itemize}
+    \item $f: X \to \R \cup \{+\infty\}$, $g: Y \to \R \cup \{+\infty\}$ are convex
+    \item $L: X \to Y$ is continuous linear
+    \item $L^*: Y^* \to X^*$ is the adjoint: $\langle Lx, y^* \rangle = \langle x, L^* y^* \rangle$
+\end{itemize}
+\end{definition}
+
+\subsection{The Main Theorem}
+
+\begin{theorem}[Fenchel Duality Theorem]
+We always have \textbf{weak duality}: $d \leq p$.
+
+If a \textbf{constraint qualification} holds, then we have \textbf{strong duality}: $d = p$, and the supremum in (D) is attained.
+\end{theorem}
+
+\subsection{Proof of Weak Duality}
+
+For any $x \in X$ and $y^* \in Y^*$:
+
+\begin{align}
+f(x) + g(Lx) &\geq f(x) + \langle y^*, Lx \rangle - g^*(y^*) \tag{Fenchel-Young}\\
+&= f(x) + \langle L^* y^*, x \rangle - g^*(y^*) \tag{adjoint property}\\
+&\geq -f^*(-L^* y^*) - g^*(y^*) \tag{Fenchel-Young again}
+\end{align}
+
+Taking $\infx$ over $x$ on the left and $\supy$ on the right:
+\[p = \infx \{f(x) + g(Lx)\} \geq \supy \{-f^*(-L^* y^*) - g^*(y^*)\} = d\]
+
+\begin{remark}
+This proof is remarkably clean compared to Lagrangian duality proofs!
+\end{remark}
+
+\subsection{Constraint Qualifications for Strong Duality}
+
+\begin{theorem}[Strong Duality Conditions]
+Strong duality $d = p$ holds if any of the following holds:
+
+\begin{enumerate}
+    \item \textbf{Slater-type condition:} $0 \in \core(\dom g - L(\dom f))$
+    \item \textbf{Continuity condition:} $L(\dom f) \cap \cont(g) \neq \emptyset$
+    \item \textbf{Finite-dimensional + interior:} $X, Y$ finite-dimensional and $0 \in \Int(\dom g - L(\dom f))$
+\end{enumerate}
+\end{theorem}
+
+\textbf{Most Practical:} Condition 3 is often easiest to verify.
+
+\section{Examples: Recovering Classical Duality}
+
+\subsection{Linear Programming}
+
+\begin{example}[Linear Programming]
+\textbf{Primal LP:}
+\[\min \{c^T x : Ax = b, x \geq 0\}\]
+
+\textbf{Fenchel Formulation:}
+\begin{itemize}
+    \item $f(x) = c^T x + I_{\R_+^n}(x)$ (linear + non-negativity)
+    \item $g(y) = I_{\{b\}}(y)$ (equality constraint)
+    \item $L = A$
+\end{itemize}
+
+\textbf{Computing the dual:}
+\begin{itemize}
+    \item $f^*(z) = (c^T x + I_{\R_+^n}(x))^*(z) = I_{\R_-^n}(z - c)$ (if $z - c \leq 0$, else $+\infty$)
+    \item $g^*(y^*) = I_{\{b\}}^*(y^*) = b^T y^*$ (support function of singleton)
+    \item $L^* = A^T$
+\end{itemize}
+
+\textbf{Dual Problem:}
+\[\max_{y^*} \{-I_{\R_-^n}(-A^T y^* - c) - b^T y^*\}\]
+
+This is feasible only when $-A^T y^* - c \leq 0$, i.e., $A^T y^* \geq -c$.
+
+\textbf{Standard Form:} $\max \{-b^T y^* : A^T y^* \geq -c\} = \max \{b^T \nu : A^T \nu \leq c\}$
+
+This is exactly the \textbf{standard LP dual}!
+\end{example}
+
+\subsection{Quadratic Programming}
+
+\begin{example}[Quadratic Programming]
+\textbf{Problem:}
+\[\min \left\{\frac{1}{2}x^T Q x + c^T x : Ax = b\right\}\]
+where $Q \succeq 0$.
+
+\textbf{Fenchel Formulation:}
+\begin{itemize}
+    \item $f(x) = \frac{1}{2}x^T Q x + c^T x$
+    \item $g(y) = I_{\{b\}}(y)$
+    \item $L = A$
+\end{itemize}
+
+\textbf{Computing Conjugates:}
+\begin{itemize}
+    \item $f^*(z) = \frac{1}{2}(z-c)^T Q^{\dagger} (z-c) + \text{const}$ (where $Q^{\dagger}$ is pseudoinverse)
+    \item $g^*(y^*) = b^T y^*$
+\end{itemize}
+
+\textbf{Dual Problem:} After simplification:
+\[\max_{y^*} \left\{-\frac{1}{2}(A^T y^* + c)^T Q^{\dagger} (A^T y^* + c) + b^T y^*\right\}\]
+
+When $Q \succ 0$, this gives the same dual as Lagrangian methods!
+\end{example}
+
+\subsection{Constrained Optimization (General)}
+
+\begin{example}[General Constrained Problems]
+\textbf{Problem:}
+\[\min \{f(x) : g_i(x) \leq 0, i = 1, \ldots, m\}\]
+
+\textbf{Fenchel Formulation:}
+\begin{itemize}
+    \item Split as $f(x) + G(g_1(x), \ldots, g_m(x))$ where $G(u) = I_{\R_-^m}(u)$
+    \item $L x = (g_1(x), \ldots, g_m(x))$
+\end{itemize}
+
+\textbf{Dual:} Involves $G^*(y^*) = I_{\R_+^m}(y^*)$ (support function of $\R_-^m$)
+
+\textbf{Result:} Recovers exactly the Lagrangian dual!
+
+\textbf{Key Insight:} Fenchel duality \textbf{unifies all classical duality theories}.
+\end{example}
+
+\section{Perturbation Theory and Sensitivity}
+
+\subsection{The Perturbation Function}
+
+Consider the \textbf{perturbed problem:}
+\[p(u) = \infx \{f(x) + g(Lx - u)\}\]
+
+The original problem is $p = p(0)$.
+
+\textbf{Key Properties:}
+\begin{enumerate}
+    \item $p(u)$ is convex in $u$ (even if $f, g$ are not!)
+    \item Supporting hyperplanes to $\epi(p)$ give dual information
+    \item $p^*(y^*) = -d$ where $d$ is the Fenchel dual value
+\end{enumerate}
+
+\subsection{Sensitivity Interpretation}
+
+\begin{theorem}
+If strong duality holds and $y^*$ is dual optimal, then:
+\[\frac{\partial p}{\partial u}\bigg|_{u=0} = y^*\]
+\end{theorem}
+
+\textbf{Economic Interpretation:} $y^*$ gives the \textbf{marginal value} of perturbing the constraint $Lx = 0$.
+
+\begin{example}
+For $\min \{f(x) : g(x) \leq u\}$, if the dual optimal is $\lambda^*$, then $\frac{\partial p}{\partial u} = -\lambda^*$.
+
+This matches our Lagrangian interpretation!
+\end{example}
+
+\subsection{Connection to Conjugate Functions}
+
+\textbf{Fundamental Relationship:}
+\[p^*(y^*) = \supx \{y^{*T} u - p(u)\} = -\infx \{p(u) - y^{*T} u\} = -d\]
+
+\textbf{Geometric Meaning:} The Fenchel dual value $d$ is the negative of the conjugate of the perturbation function at $y^*$.
+
+\section{Advanced Applications}
+
+\subsection{Machine Learning: Support Vector Machines}
+
+\begin{example}[Support Vector Machines]
+\textbf{Primal SVM:}
+\[\min_{w,b,\xi} \left\{\frac{1}{2}\|w\|^2 + C\sum_{i=1}^n \xi_i : y_i(w^T x_i + b) \geq 1 - \xi_i, \xi_i \geq 0\right\}\]
+
+\textbf{Fenchel Reformulation:} Write as $\min \{f(w,b) + g(h(w,b))\}$ where:
+\begin{itemize}
+    \item $f(w,b) = \frac{1}{2}\|w\|^2$
+    \item $g(\xi) = C\sum_{i=1}^n \xi_i + I_{\R_+^n}(\xi)$
+    \item $h(w,b) = (1 - y_1(w^T x_1 + b), \ldots, 1 - y_n(w^T x_n + b))$
+\end{itemize}
+
+\textbf{Fenchel Dual:} After computation, this yields the \textbf{standard SVM dual}:
+\[\max_{\alpha} \left\{\sum_{i=1}^n \alpha_i - \frac{1}{2}\sum_{i,j} \alpha_i \alpha_j y_i y_j x_i^T x_j : 0 \leq \alpha_i \leq C\right\}\]
+\end{example}
+
+\subsection{Signal Processing: Total Variation Denoising}
+
+\begin{example}[Total Variation Denoising]
+\textbf{Problem:} Denoise signal $b$ by solving:
+\[\min_x \left\{\frac{1}{2}\|x - b\|^2 + \lambda \|Dx\|_1\right\}\]
+where $D$ is the discrete difference operator.
+
+\textbf{Fenchel Form:} $f(x) = \frac{1}{2}\|x - b\|^2$, $g(y) = \lambda\|y\|_1$, $L = D$.
+
+\textbf{Dual Problem:}
+\[\max_z \left\{-\frac{1}{2}\|D^T z - b\|^2 : \|z\|_\infty \leq \lambda\right\}\]
+
+\textbf{Algorithm:} Can be solved efficiently using proximal methods!
+\end{example}
+
+\subsection{Portfolio Optimization with Transaction Costs}
+
+\begin{example}[Portfolio with Transaction Costs]
+\textbf{Problem:}
+\[\min_x \left\{\frac{1}{2}x^T \Sigma x + \sum_{i=1}^n \phi_i(x_i - x_i^0) : \mu^T x \geq r, \mathbf{1}^T x = 1\right\}\]
+where $\phi_i$ are transaction cost functions.
+
+\textbf{Fenchel Approach:} Split into smooth ($\frac{1}{2}x^T \Sigma x$) and non-smooth ($\sum \phi_i$) parts, handle constraints via conjugates.
+
+\textbf{Advantage:} Can handle non-smooth transaction costs naturally.
+\end{example}
+
+\section{Computational Methods}
+
+\subsection{Primal-Dual Algorithms}
+
+\textbf{Chambolle-Pock Algorithm:} For problems $\min_x \{f(x) + g(Lx)\}$:
+
+\begin{algorithm}[H]
+\caption{Chambolle-Pock Algorithm}
+\begin{algorithmic}[1]
+\State \textbf{Initialize:} $x_0, y_0, \tau > 0, \sigma > 0$ with $\sigma\tau\|L\|^2 < 1$
+\For{$k = 0, 1, 2, \ldots$}
+    \State $y_{k+1} = \prox_{\sigma g^*}(y_k + \sigma L\bar{x}_k)$
+    \State $x_{k+1} = \prox_{\tau f}(x_k - \tau L^* y_{k+1})$
+    \State $\bar{x}_{k+1} = x_{k+1} + \theta(x_{k+1} - x_k)$ \Comment{$\theta \in [0,1]$}
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Convergence:} Under appropriate conditions, $(x_k, y_k) \to (x^*, y^*)$ where $x^*$ is primal optimal and $y^*$ is dual optimal.
+
+\subsection{Douglas-Rachford Splitting}
+
+\textbf{For problems:} $\min_x \{f(x) + g(x)\}$ (special case $L = I$)
+
+\begin{algorithm}[H]
+\caption{Douglas-Rachford Splitting}
+\begin{algorithmic}[1]
+\State \textbf{Initialize:} $z_0$
+\For{$k = 0, 1, 2, \ldots$}
+    \State $x_k = \prox_{\gamma f}(z_k)$
+    \State $y_k = \prox_{\gamma g}(2x_k - z_k)$
+    \State $z_{k+1} = z_k + y_k - x_k$
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Convergence:} $x_k \to x^*$ where $x^*$ minimizes $f + g$.
+
+\subsection{ADMM (Alternating Direction Method of Multipliers)}
+
+\textbf{For problems:} $\min_{x,z} \{f(x) + g(z) : Ax + Bz = c\}$
+
+\textbf{Connection to Fenchel:} This is a special case with appropriate splitting.
+
+\begin{algorithm}[H]
+\caption{ADMM}
+\begin{algorithmic}[1]
+\State \textbf{Initialize:} $x_0, z_0, y_0$
+\For{$k = 0, 1, 2, \ldots$}
+    \State $x_{k+1} = \arg\min_x \{f(x) + (\rho/2)\|Ax + Bz_k - c + y_k\|^2\}$
+    \State $z_{k+1} = \arg\min_z \{g(z) + (\rho/2)\|Ax_{k+1} + Bz - c + y_k\|^2\}$
+    \State $y_{k+1} = y_k + \rho(Ax_{k+1} + Bz_{k+1} - c)$
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\section{Theoretical Advances and Extensions}
+
+\subsection{Convex-Concave Saddle Points}
+
+\textbf{Problem:} $\min_x \max_y \{f(x,y)\}$ where $f$ is convex in $x$, concave in $y$.
+
+\textbf{Fenchel Connection:} Can be reformulated using conjugate functions.
+
+\textbf{Modern Applications:} GANs, robust optimization, game theory.
+
+\subsection{Non-convex Extensions}
+
+\textbf{Challenge:} Fenchel duality requires convexity.
+
+\textbf{Recent Work:}
+\begin{itemize}
+    \item DC (Difference of Convex) programming: $\min \{f(x) - g(x)\}$ where $f, g$ convex
+    \item Proximal methods for non-convex problems
+    \item Stochastic variants
+\end{itemize}
+
+\subsection{Infinite-Dimensional Cases}
+
+\textbf{Banach Space Setting:} All theory extends to infinite dimensions.
+
+\textbf{Applications:}
+\begin{itemize}
+    \item Calculus of variations
+    \item Optimal control
+    \item PDE-constrained optimization
+\end{itemize}
+
+\section{Exercises}
+
+\subsection{Basic Problems}
+
+\begin{exercise}
+Apply Fenchel duality to:
+\[\min_x \left\{\frac{1}{2}\|x\|^2 + \|Ax - b\|_1\right\}\]
+\begin{enumerate}[label=(\alph*)]
+    \item Identify $f$, $g$, and $L$
+    \item Compute the conjugates $f^*$ and $g^*$
+    \item Write the dual problem explicitly
+    \item Verify the constraint qualification
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+For the problem:
+\[\min_x \{f(x) : x \in C\}\]
+where $C$ is convex:
+\begin{enumerate}[label=(\alph*)]
+    \item Reformulate in Fenchel form
+    \item Show the dual is $\max_{y} \{-f^*(y) - \sigma_C(y)\}$
+    \item What is the relationship to Lagrangian duality?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+Consider:
+\[\min_{x \in \R^n} \left\{c^T x + \sum_{i=1}^n \phi_i(x_i)\right\}\]
+where each $\phi_i$ is convex. Derive the Fenchel dual.
+\end{exercise}
+
+\subsection{Intermediate Problems}
+
+\begin{exercise}[Elastic Net Regression]
+For the elastic net problem:
+\[\min_x \left\{\frac{1}{2}\|Ax - b\|^2 + \lambda_1 \|x\|_1 + \frac{\lambda_2}{2}\|x\|^2\right\}\]
+\begin{enumerate}[label=(\alph*)]
+    \item Formulate as a Fenchel duality problem
+    \item Derive the dual problem
+    \item Design a primal-dual algorithm using proximal operators
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Matrix Completion]
+Consider the nuclear norm minimization:
+\[\min_X \{\|X\|_* : \mathcal{A}(X) = b\}\]
+where $\mathcal{A}$ is a linear measurement operator and $\|\cdot\|_*$ is the nuclear norm.
+\begin{enumerate}[label=(\alph*)]
+    \item Express in Fenchel form
+    \item What is the conjugate of the nuclear norm?
+    \item Write the dual problem
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Robust Optimization]
+For the robust least squares problem:
+\[\min_x \max_{\|u\| \leq 1} \|A x + u - b\|^2\]
+\begin{enumerate}[label=(\alph*)]
+    \item Show this can be written as $\min_x \{f(x) + g(Ax)\}$ for appropriate $f, g$
+    \item Apply Fenchel duality
+    \item Compare with the Lagrangian approach
+\end{enumerate}
+\end{exercise}
+
+\subsection{Theoretical Problems}
+
+\begin{exercise}[Constraint Qualification Necessity]
+\begin{enumerate}[label=(\alph*)]
+    \item Construct an example where the constraint qualification fails and strong duality doesn't hold
+    \item Show that some form of constraint qualification is necessary for strong duality
+    \item Compare this to the failure modes in Lagrangian duality
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Perturbation Theory]
+For $p(u) = \infx \{f(x) + g(Lx - u)\}$:
+\begin{enumerate}[label=(\alph*)]
+    \item Prove that $p$ is convex
+    \item Show that $p^*(y^*) = \supx \{-f^*(-L^* y^*) - g^*(y^*)\}$
+    \item Derive the sensitivity formula $\frac{\partial p}{\partial u}\big|_{u=0}$ under strong duality
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Connection to Lagrangian Duality]
+Consider the constrained problem $\min \{f(x) : g(x) \in -K\}$ where $K$ is a convex cone.
+\begin{enumerate}[label=(\alph*)]
+    \item Formulate this in Fenchel form
+    \item Show that the Fenchel dual reduces to the Lagrangian dual
+    \item What is the relationship between constraint qualifications?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Minimax Theorem]
+For the saddle point problem $\min_x \max_y \{\langle Ax, y \rangle - f(x) - g^*(y)\}$:
+\begin{enumerate}[label=(\alph*)]
+    \item Apply Fenchel duality to show $\min_x \max_y = \max_y \min_x$ under appropriate conditions
+    \item Derive the classical minimax theorem as a special case
+    \item What is the role of the constraint qualifications?
+\end{enumerate}
+\end{exercise}
+
+\section{Further Reading}
+
+\begin{enumerate}
+    \item \textbf{Rockafellar, R.T.} \textit{Convex Analysis}, Chapter 31
+    \item \textbf{Ekeland, I. \& Témam, R.} \textit{Convex Analysis and Variational Problems}, Chapters I-III
+    \item \textbf{Borwein, J.M. \& Lewis, A.S.} \textit{Convex Analysis and Nonlinear Optimization}, Chapter 4
+    \item \textbf{Bauschke, H.H. \& Combettes, P.L.} \textit{Convex Analysis and Monotone Operator Theory}, Chapter 15
+\end{enumerate}
+
+\section{Preparation for Next Lecture}
+
+\textbf{Coming Up: Wolfe Duality and Advanced Applications}
+
+Building on Fenchel duality, we'll explore:
+
+\begin{enumerate}
+    \item \textbf{Wolfe duality:} For non-convex problems with KKT stationarity
+    \item \textbf{Semidefinite programming duality:} Matrix optimization and relaxations
+    \item \textbf{Conic duality:} General framework for cone-constrained problems
+    \item \textbf{Applications:} Machine learning, signal processing, engineering design
+\end{enumerate}
+
+\textbf{Key Questions:}
+\begin{itemize}
+    \item How do we handle non-convex problems systematically?
+    \item What is the role of matrix optimization in modern applications?
+    \item How do conic programs unify linear, quadratic, and semidefinite programming?
+\end{itemize}
+
+\textbf{Next Time:} We'll see how duality theory extends beyond convex optimization to tackle the most challenging modern optimization problems!
+
+\end{document}

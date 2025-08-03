@@ -1,0 +1,315 @@
+\documentclass[11pt,a4paper]{article}
+
+% Essential packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{color}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+
+% Page setup
+\geometry{margin=1in}
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Week 1, Lecture 1}
+\lhead{Duality in Optimization}
+\cfoot{\thepage}
+
+% Custom theorem environments
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{exercise}[theorem]{Exercise}
+\newtheorem{remark}[theorem]{Remark}
+
+% Custom colors
+\definecolor{darkblue}{rgb}{0,0,0.5}
+\definecolor{darkgreen}{rgb}{0,0.5,0}
+
+% Hyperlink setup
+\hypersetup{
+    colorlinks=true,
+    linkcolor=darkblue,
+    citecolor=darkgreen,
+    urlcolor=darkblue
+}
+
+% Custom commands
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\minimize}{\operatorname{minimize}}
+\newcommand{\subject}{\operatorname{subject\ to}}
+\newcommand{\grad}{\nabla}
+\newcommand{\Lagr}{\mathcal{L}}
+
+\title{\textbf{Duality in Optimization: A Deep Dive} \\
+       \large Week 1, Lecture 1: Foundations of Constrained Optimization}
+\author{Course Notes}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This lecture introduces the fundamental concepts of constrained optimization through the method of Lagrange multipliers. We explore the geometric motivation behind constrained optimization, develop the mathematical framework of Lagrangian functions, and establish the foundation for duality theory. Key topics include the method of Lagrange multipliers, constraint qualifications, and economic interpretations of dual variables.
+\end{abstract}
+
+\section{Learning Objectives}
+
+By the end of this lecture, students will be able to:
+\begin{enumerate}
+    \item Understand the geometric motivation behind the method of Lagrange multipliers
+    \item Formulate constrained optimization problems using Lagrangian functions
+    \item Apply the method of Lagrange multipliers to solve basic optimization problems
+    \item Interpret Lagrange multipliers geometrically and economically
+    \item Recognize when constraint qualification conditions are needed
+\end{enumerate}
+
+\section{Motivation: Why Constrained Optimization?}
+
+Many real-world optimization problems involve constraints that limit the feasible region:
+
+\begin{example}[Resource Allocation]
+A factory wants to maximize profit $P(x,y) = 3x + 2y$ where $x$ and $y$ are production quantities, subject to resource constraints $x^2 + y^2 \leq 100$ and $x,y \geq 0$.
+\end{example}
+
+\begin{example}[Geometric Problem]
+Find the rectangle of maximum area inscribed in the ellipse $\frac{x^2}{a^2} + \frac{y^2}{b^2} = 1$.
+\end{example}
+
+These problems cannot be solved using standard unconstrained optimization techniques directly.
+
+\section{The Method of Lagrange Multipliers}
+
+\subsection{Single Constraint Case}
+
+Consider the optimization problem:
+\begin{align}
+\minimize \quad & f(x) \label{eq:primal}\\
+\subject \quad & g(x) = 0 \notag
+\end{align}
+where $f, g: \R^n \to \R$ are $C^1$ functions.
+
+\textbf{Geometric Intuition:} At an optimal point $x^*$, any feasible direction of movement must be perpendicular to $\grad f(x^*)$, otherwise we could improve the objective by moving in that direction.
+
+The set of feasible directions at $x^*$ is the tangent space to the constraint surface:
+\[T_{x^*} = \{v \in \R^n : \grad g(x^*) \cdot v = 0\}\]
+
+\textbf{Key Insight:} $\grad f(x^*)$ must be orthogonal to the tangent space, which means $\grad f(x^*)$ is parallel to $\grad g(x^*)$.
+
+\begin{theorem}[Lagrange Multiplier Theorem]
+Let $x^*$ be a local optimum of problem \eqref{eq:primal} and assume $\grad g(x^*) \neq 0$ (constraint qualification). Then there exists $\lambda^* \in \R$ such that:
+\begin{align}
+\grad f(x^*) + \lambda^* \grad g(x^*) &= 0 \\
+g(x^*) &= 0
+\end{align}
+\end{theorem}
+
+\begin{proof}[Proof Sketch]
+\begin{enumerate}
+    \item Consider any tangent vector $v \in T_{x^*}$, so $\grad g(x^*) \cdot v = 0$
+    \item Since $x^*$ is optimal, we must have $\grad f(x^*) \cdot v = 0$ for all such $v$
+    \item This means $\grad f(x^*)$ is orthogonal to $T_{x^*}$
+    \item Since $T_{x^*}$ has codimension 1 and $\grad g(x^*) \neq 0$, we get $\grad f(x^*) = -\lambda^* \grad g(x^*)$ for some $\lambda^*$
+\end{enumerate}
+\end{proof}
+
+\subsection{The Lagrangian Function}
+
+We introduce the \textbf{Lagrangian function}:
+\[\Lagr(x, \lambda) = f(x) + \lambda g(x)\]
+
+The necessary conditions become:
+\[\grad_x \Lagr(x^*, \lambda^*) = 0 \quad \text{and} \quad \grad_\lambda \Lagr(x^*, \lambda^*) = 0\]
+
+\begin{remark}
+The critical points of $\Lagr$ are typically saddle points, not extrema!
+\end{remark}
+
+\subsection{Multiple Constraints}
+
+For the general problem:
+\begin{align}
+\minimize \quad & f(x) \\
+\subject \quad & g_i(x) = 0, \quad i = 1, \ldots, m \notag
+\end{align}
+
+\begin{theorem}
+If $x^*$ is a local optimum and the constraint qualification holds (gradients $\grad g_i(x^*)$ are linearly independent), then there exist $\lambda_1^*, \ldots, \lambda_m^*$ such that:
+\[\grad f(x^*) + \sum_{i=1}^m \lambda_i^* \grad g_i(x^*) = 0\]
+\end{theorem}
+
+The Lagrangian becomes:
+\[\Lagr(x, \lambda) = f(x) + \sum_{i=1}^m \lambda_i g_i(x)\]
+
+\section{Worked Examples}
+
+\begin{example}[Optimization on the Unit Circle]
+\textbf{Problem:} Minimize $f(x,y) = x^2 + y^2$ subject to $g(x,y) = x + y - 1 = 0$.
+
+\textbf{Solution:}
+\begin{enumerate}
+    \item Lagrangian: $\Lagr(x, y, \lambda) = x^2 + y^2 + \lambda(x + y - 1)$
+    
+    \item Necessary conditions:
+    \begin{align}
+    \frac{\partial \Lagr}{\partial x} &= 2x + \lambda = 0 \implies x = -\frac{\lambda}{2} \\
+    \frac{\partial \Lagr}{\partial y} &= 2y + \lambda = 0 \implies y = -\frac{\lambda}{2} \\
+    \frac{\partial \Lagr}{\partial \lambda} &= x + y - 1 = 0
+    \end{align}
+    
+    \item Substituting: $x = y = -\frac{\lambda}{2}$ into the constraint:
+    \[-\frac{\lambda}{2} - \frac{\lambda}{2} - 1 = 0 \implies \lambda = -1\]
+    
+    \item Therefore: $x^* = y^* = \frac{1}{2}$, giving minimum value $f(x^*, y^*) = \frac{1}{2}$.
+\end{enumerate}
+\end{example}
+
+\begin{example}[Constrained Quadratic]
+\textbf{Problem:} Maximize $f(x,y) = xy$ subject to $g(x,y) = x^2 + y^2 - 1 = 0$.
+
+\textbf{Solution:}
+\begin{enumerate}
+    \item Lagrangian: $\Lagr(x, y, \lambda) = xy + \lambda(x^2 + y^2 - 1)$
+    
+    \item Necessary conditions:
+    \begin{align}
+    \frac{\partial \Lagr}{\partial x} &= y + 2\lambda x = 0 \implies y = -2\lambda x \\
+    \frac{\partial \Lagr}{\partial y} &= x + 2\lambda y = 0 \implies x = -2\lambda y
+    \end{align}
+    
+    \item From these: $y = -2\lambda x$ and $x = -2\lambda y = -2\lambda(-2\lambda x) = 4\lambda^2 x$
+    
+    \item If $x \neq 0$: $1 = 4\lambda^2 \implies \lambda = \pm\frac{1}{2}$
+    
+    \item Case $\lambda = \frac{1}{2}$: $y = -x$, so $x^2 + (-x)^2 = 1 \implies x = \pm\frac{1}{\sqrt{2}}$
+    
+    Critical points: $\left(\frac{1}{\sqrt{2}}, -\frac{1}{\sqrt{2}}\right)$ and $\left(-\frac{1}{\sqrt{2}}, \frac{1}{\sqrt{2}}\right)$
+    
+    \item Case $\lambda = -\frac{1}{2}$: $y = x$, giving critical points: $\left(\frac{1}{\sqrt{2}}, \frac{1}{\sqrt{2}}\right)$ and $\left(-\frac{1}{\sqrt{2}}, -\frac{1}{\sqrt{2}}\right)$
+    
+    \item Evaluating $f$: Maximum value is $\frac{1}{2}$, minimum value is $-\frac{1}{2}$.
+\end{enumerate}
+\end{example}
+
+\section{Interpretation of Lagrange Multipliers}
+
+\subsection{Sensitivity Analysis}
+
+The Lagrange multiplier $\lambda^*$ has a crucial interpretation as the \textbf{marginal effect} of the constraint.
+
+\begin{theorem}[Envelope Theorem]
+If $x^*(c)$ solves the perturbed problem:
+\begin{align}
+\minimize \quad & f(x) \\
+\subject \quad & g(x) = c \notag
+\end{align}
+then:
+\[\frac{d}{dc} f(x^*(c)) = \lambda^*\]
+\end{theorem}
+
+\textbf{Economic Interpretation:} In resource allocation problems, $\lambda^*$ represents the ``shadow price'' - the marginal value of relaxing the constraint.
+
+\subsection{Geometric Interpretation}
+
+At the optimal point:
+\begin{itemize}
+    \item Level curves of $f$ are tangent to the constraint surface $g(x) = 0$
+    \item $\grad f$ and $\grad g$ point in parallel (or anti-parallel) directions
+    \item The magnitude of $\lambda^*$ indicates how ``active'' the constraint is
+\end{itemize}
+
+\section{Constraint Qualification}
+
+The condition $\grad g(x^*) \neq 0$ is called \textbf{Linear Independence Constraint Qualification (LICQ)}.
+
+\begin{example}
+Consider minimizing $f(x,y) = x$ subject to $g(x,y) = y^2 = 0$.
+
+At $(0,0)$: $\grad g(0,0) = (0,0)$, violating LICQ. Indeed, the Lagrange multiplier method fails here.
+\end{example}
+
+\begin{remark}
+When LICQ fails, we may still have optimality, but the Lagrange multiplier characterization may not hold.
+\end{remark}
+
+\section{Exercises}
+
+\subsection{Basic Problems}
+
+\begin{exercise}
+Use Lagrange multipliers to find the extreme values of $f(x,y) = x^2 + y^2$ subject to $x^4 + y^4 = 1$.
+\end{exercise}
+
+\begin{exercise}
+Find the point on the plane $2x + y + z = 1$ that is closest to the origin.
+\end{exercise}
+
+\begin{exercise}
+Maximize $f(x,y,z) = xyz$ subject to $x + y + z = 1$ and $x,y,z \geq 0$.
+\end{exercise}
+
+\subsection{Intermediate Problems}
+
+\begin{exercise}
+Find the dimensions of the rectangular box of maximum volume that can be inscribed in the ellipsoid $\frac{x^2}{a^2} + \frac{y^2}{b^2} + \frac{z^2}{c^2} = 1$.
+\end{exercise}
+
+\begin{exercise}
+A wire of length $L$ is to be cut into two pieces. One piece forms a circle and the other forms a square. How should the wire be cut to minimize the total area enclosed?
+\end{exercise}
+
+\begin{exercise}
+Show that among all triangles with a given perimeter, the equilateral triangle has the maximum area. (Hint: Use coordinates and two constraints.)
+\end{exercise}
+
+\subsection{Theoretical Problems}
+
+\begin{exercise}
+Prove that if $f$ is convex and $g$ is affine, then any point satisfying the Lagrange conditions is a global minimum.
+\end{exercise}
+
+\begin{exercise}
+Give an example where the Lagrange multiplier conditions are satisfied at a point that is neither a maximum nor a minimum of the constrained problem.
+\end{exercise}
+
+\begin{exercise}
+Consider the constraint qualification. Construct an example where LICQ fails but the problem still has a well-defined solution. What happens to the Lagrange multiplier method?
+\end{exercise}
+
+\section{Further Reading}
+
+\begin{enumerate}
+    \item \textbf{Luenberger, D.G.} \textit{Optimization by Vector Space Methods}, Chapter 10
+    \item \textbf{Bertsekas, D.P.} \textit{Nonlinear Programming}, Chapter 3.1-3.2
+    \item \textbf{Boyd, S. \& Vandenberghe, L.} \textit{Convex Optimization}, Appendix A
+\end{enumerate}
+
+\section{Preparation for Next Lecture}
+
+\textbf{Key Questions to Ponder:}
+\begin{itemize}
+    \item Review the concept of convex sets and convex functions
+    \item Think about the relationship between primal and dual problems
+    \item Consider: ``What if we reverse the min and max in the Lagrangian?''
+\end{itemize}
+
+\textbf{Next time:} We'll explore how the method of Lagrange multipliers naturally leads to the concept of duality in optimization, introducing weak and strong duality principles.
+
+\end{document}

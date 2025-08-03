@@ -1,0 +1,571 @@
+\documentclass[11pt,a4paper]{article}
+
+% Essential packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{color}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+% Page setup
+\geometry{margin=1in}
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Week 3, Lecture 5}
+\lhead{Duality in Optimization}
+\cfoot{\thepage}
+
+% Custom theorem environments
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{exercise}[theorem]{Exercise}
+\newtheorem{remark}[theorem]{Remark}
+
+% Custom colors
+\definecolor{darkblue}{rgb}{0,0,0.5}
+\definecolor{darkgreen}{rgb}{0,0.5,0}
+\definecolor{darkred}{rgb}{0.5,0,0}
+
+% Hyperlink setup
+\hypersetup{
+    colorlinks=true,
+    linkcolor=darkblue,
+    citecolor=darkgreen,
+    urlcolor=darkblue
+}
+
+% Custom commands
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\S}{\mathbb{S}}
+\newcommand{\minimize}{\operatorname{minimize}}
+\newcommand{\maximize}{\operatorname{maximize}}
+\newcommand{\subject}{\operatorname{subject\ to}}
+\newcommand{\grad}{\nabla}
+\newcommand{\Lagr}{\mathcal{L}}
+\newcommand{\relint}{\operatorname{relint}}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\cont}{\operatorname{cont}}
+\newcommand{\dom}{\operatorname{dom}}
+\newcommand{\epi}{\operatorname{epi}}
+\newcommand{\tr}{\operatorname{tr}}
+
+\title{\textbf{Duality in Optimization: A Deep Dive} \\
+       \large Week 3, Lecture 5: Convex Sets, Functions, and Separation Theorems}
+\author{Course Notes}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This lecture establishes the foundational concepts of convex analysis that underlie all duality theories in optimization. We develop the theory of convex sets and convex functions, explore their fundamental properties, and establish the powerful separation theorems that provide the geometric foundation for duality. Key topics include convex combinations, Jensen's inequality, first and second-order characterizations of convexity, and the supporting hyperplane theorem. This mathematical framework sets the stage for Fenchel duality theory and provides deep geometric insights into optimization.
+\end{abstract}
+
+\section{Learning Objectives}
+
+By the end of this lecture, students will be able to:
+\begin{enumerate}
+    \item Recognize and construct convex sets using various characterizations
+    \item Understand and apply properties of convex functions
+    \item Use Jensen's inequality and its applications to optimization
+    \item Apply separation theorems to prove duality results
+    \item Construct supporting hyperplanes and interpret their geometric meaning
+    \item Connect convex analysis to optimization theory and duality
+\end{enumerate}
+
+\section{Why Convex Analysis?}
+
+\subsection{The Limitations of Lagrangian Duality}
+
+From Weeks 1-2, we studied \textbf{Lagrangian duality} for constrained optimization:
+\begin{align}
+\minimize \quad & f(x) \\
+\subject \quad & g_i(x) \leq 0, \quad h_j(x) = 0 \notag
+\end{align}
+
+\textbf{Limitations:}
+\begin{enumerate}
+    \item \textbf{Format dependence:} Requires explicit constraints
+    \item \textbf{Non-uniqueness:} Same problem can have different Lagrangian formulations
+    \item \textbf{Scope:} What about problems like $\min\{f(x) + g(Ax)\}$?
+\end{enumerate}
+
+\subsection{Towards Fenchel Duality}
+
+\textbf{Fenchel duality} provides a more general framework based on:
+\begin{itemize}
+    \item \textbf{Conjugate functions} (dual of any convex function)
+    \item \textbf{Geometric separation} (supporting hyperplanes)
+    \item \textbf{Perturbation theory} (how optimal value changes with problem data)
+\end{itemize}
+
+\textbf{Key Insight:} Every convex function has a ``natural dual'' via the \textbf{Fenchel conjugate}.
+
+\subsection{The Convex Analysis Toolkit}
+
+To understand Fenchel duality, we need:
+\begin{enumerate}
+    \item \textbf{Convex sets:} Domain of definition
+    \item \textbf{Convex functions:} Objects being dualized
+    \item \textbf{Separation theorems:} Geometric foundation of duality
+    \item \textbf{Conjugate functions:} The duality transformation itself
+\end{enumerate}
+
+\section{Convex Sets}
+
+\subsection{Basic Definitions}
+
+\begin{definition}[Convex Set]
+A set $C \subseteq \R^n$ is \textbf{convex} if for all $x, y \in C$ and all $\lambda \in [0,1]$:
+\[\lambda x + (1-\lambda) y \in C\]
+\end{definition}
+
+\textbf{Geometric Interpretation:} Any line segment between two points in $C$ lies entirely within $C$.
+
+\begin{definition}[Convex Hull]
+The \textbf{convex hull} of a set $S$ is:
+\[\conv(S) = \left\{\sum_{i=1}^k \lambda_i x_i : x_i \in S, \lambda_i \geq 0, \sum_{i=1}^k \lambda_i = 1, k \geq 1\right\}\]
+\end{definition}
+
+\subsection{Examples of Convex Sets}
+
+\textbf{Basic Examples:}
+\begin{enumerate}
+    \item \textbf{Hyperplanes:} $\{x : a^T x = b\}$ for $a \neq 0$
+    \item \textbf{Halfspaces:} $\{x : a^T x \leq b\}$ for $a \neq 0$
+    \item \textbf{Balls:} $\{x : \|x - x_c\|_p \leq r\}$ for $p \geq 1$
+    \item \textbf{Ellipsoids:} $\{x : (x-x_c)^T P^{-1} (x-x_c) \leq 1\}$ for $P \succ 0$
+\end{enumerate}
+
+\textbf{Advanced Examples:}
+\begin{enumerate}[resume]
+    \item \textbf{Positive semidefinite cone:} $\S_+^n = \{X \in \S^n : X \succeq 0\}$
+    \item \textbf{Probability simplex:} $\Delta_n = \{x \in \R^n : x_i \geq 0, \sum_i x_i = 1\}$
+    \item \textbf{Second-order cone:} $\{(x, t) : \|x\|_2 \leq t\}$
+\end{enumerate}
+
+\subsection{Operations Preserving Convexity}
+
+\begin{theorem}[Convexity Preservation]
+The following operations preserve convexity:
+\begin{enumerate}
+    \item \textbf{Intersection:} If $C_1, C_2$ are convex, then $C_1 \cap C_2$ is convex
+    \item \textbf{Minkowski sum:} $C_1 + C_2 = \{x + y : x \in C_1, y \in C_2\}$
+    \item \textbf{Affine transformation:} $f(C) = \{Ax + b : x \in C\}$ for $A \in \R^{m \times n}$, $b \in \R^m$
+    \item \textbf{Cartesian product:} $C_1 \times C_2 = \{(x,y) : x \in C_1, y \in C_2\}$
+    \item \textbf{Conic hull:} $\{\lambda x : x \in C, \lambda \geq 0\}$
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof of Intersection]
+Let $x, y \in C_1 \cap C_2$ and $\lambda \in [0,1]$. Then:
+\begin{itemize}
+    \item $x, y \in C_1$ and $C_1$ convex $\Rightarrow$ $\lambda x + (1-\lambda)y \in C_1$
+    \item $x, y \in C_2$ and $C_2$ convex $\Rightarrow$ $\lambda x + (1-\lambda)y \in C_2$
+    \item Therefore $\lambda x + (1-\lambda)y \in C_1 \cap C_2$
+\end{itemize}
+\end{proof}
+
+\subsection{Interior and Closure}
+
+\begin{definition}
+For a convex set $C$:
+\begin{itemize}
+    \item \textbf{Interior:} $\operatorname{int}(C) = \{x \in C : \exists \epsilon > 0, B(x,\epsilon) \subset C\}$
+    \item \textbf{Relative interior:} $\relint(C) = \{x \in C : \exists \epsilon > 0, B(x,\epsilon) \cap \aff(C) \subset C\}$
+    \item \textbf{Closure:} $\cl(C) = \{x : \exists x_k \in C, x_k \to x\}$
+\end{itemize}
+\end{definition}
+
+\textbf{Key Property:} For convex sets, $\relint(C) \neq \emptyset$ unless $C = \emptyset$.
+
+\section{Convex Functions}
+
+\subsection{Definition and Basic Properties}
+
+\begin{definition}[Convex Function]
+A function $f: \R^n \to \R \cup \{+\infty\}$ is \textbf{convex} if its \textbf{domain} $\dom f = \{x : f(x) < +\infty\}$ is convex and for all $x, y \in \dom f$ and $\lambda \in [0,1]$:
+\[f(\lambda x + (1-\lambda) y) \leq \lambda f(x) + (1-\lambda) f(y)\]
+\end{definition}
+
+\begin{definition}[Strictly Convex]
+$f$ is \textbf{strictly convex} if the inequality is strict for $x \neq y$ and $\lambda \in (0,1)$.
+\end{definition}
+
+\begin{definition}[Strongly Convex]
+$f$ is \textbf{$\mu$-strongly convex} if $f(x) - \frac{\mu}{2}\|x\|^2$ is convex.
+\end{definition}
+
+\subsection{Examples of Convex Functions}
+
+\textbf{Basic Examples:}
+\begin{enumerate}
+    \item \textbf{Affine functions:} $f(x) = a^T x + b$
+    \item \textbf{Quadratic forms:} $f(x) = \frac{1}{2}x^T P x + q^T x + r$ for $P \succeq 0$
+    \item \textbf{Norms:} $f(x) = \|x\|_p$ for $p \geq 1$
+    \item \textbf{Exponential:} $f(x) = e^{ax}$ for any $a$
+    \item \textbf{Logarithmic:} $f(x) = -\log x$ on $(0,\infty)$
+\end{enumerate}
+
+\textbf{Advanced Examples:}
+\begin{enumerate}[resume]
+    \item \textbf{Log-sum-exp:} $f(x) = \log(\sum_{i=1}^n e^{x_i})$
+    \item \textbf{Matrix log-determinant:} $f(X) = -\log \det(X)$ on $\S_{++}^n$
+    \item \textbf{Support function:} $f(x) = \sup_{y \in C} y^T x$ for convex $C$
+\end{enumerate}
+
+\subsection{Operations Preserving Convexity}
+
+\begin{theorem}
+The following operations preserve convexity:
+\begin{enumerate}
+    \item \textbf{Non-negative combination:} $\alpha f + \beta g$ for $\alpha, \beta \geq 0$
+    \item \textbf{Pointwise maximum:} $f(x) = \max\{f_1(x), \ldots, f_m(x)\}$
+    \item \textbf{Pointwise supremum:} $f(x) = \sup_{y \in \mathcal{Y}} g(x, y)$ (if $g(\cdot, y)$ convex for each $y$)
+    \item \textbf{Composition with affine:} $f(Ax + b)$ for convex $f$
+    \item \textbf{Perspective:} $g(x, t) = tf(x/t)$ for $t > 0$ and convex $f$
+\end{enumerate}
+\end{theorem}
+
+\subsection{Jensen's Inequality}
+
+\begin{theorem}[Jensen's Inequality]
+If $f$ is convex and $\lambda_i \geq 0$ with $\sum_{i=1}^k \lambda_i = 1$, then:
+\[f\left(\sum_{i=1}^k \lambda_i x_i\right) \leq \sum_{i=1}^k \lambda_i f(x_i)\]
+\end{theorem}
+
+\begin{theorem}[Continuous Version]
+If $f$ is convex and $\mu$ is a probability measure, then:
+\[f\left(\int x \, d\mu(x)\right) \leq \int f(x) \, d\mu(x)\]
+\end{theorem}
+
+\textbf{Application to Optimization:} Jensen's inequality is fundamental to:
+\begin{itemize}
+    \item \textbf{Weak duality} (as we saw in Lectures 3-4)
+    \item \textbf{Convex relaxations}
+    \item \textbf{Variational inequalities}
+\end{itemize}
+
+\section{First and Second-Order Characterizations}
+
+\subsection{First-Order Characterization}
+
+\begin{theorem}
+If $f$ is differentiable, then $f$ is convex if and only if $\dom f$ is convex and:
+\[f(y) \geq f(x) + \grad f(x)^T (y - x) \quad \forall x, y \in \dom f\]
+\end{theorem}
+
+\textbf{Geometric Interpretation:} The graph of $f$ lies above all its tangent hyperplanes.
+
+\begin{proof}[Proof Sketch]
+\begin{itemize}
+    \item \textbf{($\Rightarrow$)} Use convexity and take limit as $\lambda \to 0$ in $f(x + \lambda(y-x)) \leq \lambda f(y) + (1-\lambda)f(x)$
+    \item \textbf{($\Leftarrow$)} For any $x, y$ and $\lambda \in [0,1]$, apply the condition twice
+\end{itemize}
+\end{proof}
+
+\begin{corollary}
+If $f$ is convex and differentiable, then $x^*$ is a global minimum if and only if $\grad f(x^*) = 0$.
+\end{corollary}
+
+\subsection{Second-Order Characterization}
+
+\begin{theorem}
+If $f$ is twice differentiable, then $f$ is convex if and only if $\dom f$ is convex and:
+\[\grad^2 f(x) \succeq 0 \quad \forall x \in \dom f\]
+\end{theorem}
+
+\begin{proof}
+Use Taylor expansion and the first-order characterization.
+\end{proof}
+
+\begin{example}
+For $f(x) = x^T P x$, we have $\grad^2 f(x) = 2P$. Thus $f$ is convex $\Leftrightarrow$ $P \succeq 0$.
+\end{example}
+
+\section{Separation Theorems}
+
+\subsection{The Fundamental Separation Theorem}
+
+\begin{theorem}[Separating Hyperplane Theorem]
+Let $A$ and $B$ be non-empty disjoint convex sets in $\R^n$. Then there exists $a \neq 0$ and $b$ such that:
+\[a^T x \leq b \leq a^T y \quad \forall x \in A, \forall y \in B\]
+\end{theorem}
+
+\textbf{Geometric Interpretation:} Convex sets can be separated by a hyperplane.
+
+\begin{proof}[Proof Idea]
+\begin{enumerate}
+    \item Consider the set $C = A - B = \{x - y : x \in A, y \in B\}$
+    \item Show $C$ is convex and $0 \notin C$
+    \item Find the point in $C$ closest to origin (this exists by compactness arguments)
+    \item The separating hyperplane is perpendicular to this closest point
+\end{enumerate}
+\end{proof}
+
+\subsection{Strong Separation}
+
+\begin{theorem}[Strong Separation]
+Let $A$ and $B$ be non-empty disjoint convex sets where one is compact and the other is closed. Then there exists $a \neq 0$ and $b$ such that:
+\[a^T x < b < a^T y \quad \forall x \in A, \forall y \in B\]
+\end{theorem}
+
+\textbf{Difference:} Strong separation has \textbf{strict inequalities}.
+
+\subsection{Supporting Hyperplanes}
+
+\begin{definition}[Supporting Hyperplane]
+Let $C$ be a convex set and $x_0 \in \operatorname{boundary}(C)$. A hyperplane $\{x : a^T x = a^T x_0\}$ is \textbf{supporting} to $C$ at $x_0$ if:
+\[a^T x \leq a^T x_0 \quad \forall x \in C\]
+\end{definition}
+
+\begin{theorem}[Supporting Hyperplane Theorem]
+For any convex set $C$ and any boundary point $x_0 \in \partial C$, there exists a supporting hyperplane to $C$ at $x_0$.
+\end{theorem}
+
+\begin{proof}
+Apply separating hyperplane theorem to $\{x_0\}$ and $C \setminus \{x_0\}$.
+\end{proof}
+
+\subsection{Connection to Optimization}
+
+\textbf{Key Insight:} Supporting hyperplanes are intimately connected to \textbf{optimality conditions}.
+
+\begin{theorem}
+Let $f$ be convex and $x^*$ a global minimum. Then:
+\[0 \in \partial f(x^*)\]
+where $\partial f(x^*)$ is the \textbf{subdifferential} (set of all subgradients).
+\end{theorem}
+
+This connects separation theory to optimization via the \textbf{subdifferential calculus}.
+
+\section{Applications to Duality Theory}
+
+\subsection{Geometric Foundation of Duality}
+
+The separation theorems provide the \textbf{geometric foundation} for all duality theories:
+
+\begin{enumerate}
+    \item \textbf{Lagrangian Duality:} Separates the epigraph of the optimal value function
+    \item \textbf{Fenchel Duality:} Based on supporting hyperplanes to convex functions
+    \item \textbf{Linear Programming Duality:} Separates primal and dual feasible regions
+\end{enumerate}
+
+\subsection{The Optimal Value Function Revisited}
+
+Consider the problem:
+\[p(u) = \inf \{f(x) : g(x) \leq u\}\]
+
+\textbf{Key Observation:} The function $p(u)$ is convex in $u$ (even if the original problem is non-convex!).
+
+\textbf{Supporting Hyperplane Interpretation:} If $(\lambda^*, u^*)$ is a supporting hyperplane to the epigraph of $p$ at $(0, p(0))$, then:
+\[p(u) \geq p(0) - \lambda^{*T} u\]
+
+This gives us the \textbf{dual bound:} $p(0) \geq p(u) + \lambda^{*T} u$ for all $u$.
+
+\subsection{Preview: From Separation to Conjugacy}
+
+The supporting hyperplane theorem leads naturally to the \textbf{Fenchel conjugate}:
+
+\[f^*(y) = \sup_x \{y^T x - f(x)\}\]
+
+\textbf{Geometric Meaning:} $f^*(y)$ is the $y$-intercept of the supporting hyperplane with slope $y$.
+
+This will be our main topic in Lecture 6!
+
+\section{Computational Aspects}
+
+\subsection{Checking Convexity}
+
+\textbf{For Sets:}
+\begin{itemize}
+    \item \textbf{Polytopes:} Check that each defining inequality represents a halfspace
+    \item \textbf{Quadratic sets:} $\{x : x^T P x + 2q^T x + r \leq 0\}$ is convex $\Leftrightarrow$ $P \succeq 0$
+    \item \textbf{General:} Often use preservation operations
+\end{itemize}
+
+\textbf{For Functions:}
+\begin{itemize}
+    \item \textbf{Quadratic:} Check $\grad^2 f(x) \succeq 0$
+    \item \textbf{Composite:} Use composition rules
+    \item \textbf{Pointwise maximum:} Check convexity of each component
+\end{itemize}
+
+\subsection{Computing Separating Hyperplanes}
+
+\begin{algorithm}[H]
+\caption{Algorithm for Two Polytopes}
+\begin{algorithmic}[1]
+\State \textbf{Given:} $A = \{x : A_1x \leq b_1\}$, $B = \{x : A_2x \leq b_2\}$
+\State Solve: minimize $\|x - y\|^2$
+\State \phantom{Solve:} subject to $x \in A$, $y \in B$
+\If{optimal value $> 0$}
+    \State separating hyperplane is $a^T x = b$ where $a = x^* - y^*$
+\Else
+    \State sets intersect ($A \cap B \neq \emptyset$)
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Applications in Algorithm Design}
+
+\begin{itemize}
+    \item \textbf{Interior-Point Methods:} Use barrier functions to stay away from boundary
+    \item \textbf{Cutting-Plane Methods:} Generate separating hyperplanes iteratively
+    \item \textbf{Bundle Methods:} Collect subgradients (supporting hyperplanes) to approximate functions
+\end{itemize}
+
+\section{Exercises}
+
+\subsection{Basic Problems}
+
+\begin{exercise}
+Determine which of the following sets are convex:
+\begin{enumerate}[label=(\alph*)]
+    \item $\{x \in \R^2 : x_1^2 + x_2^2 \leq 1, x_1 x_2 \geq 0\}$
+    \item $\{x \in \R^2 : x_1 x_2 \geq 1, x_1, x_2 > 0\}$
+    \item $\{x \in \R^n : \|x\|_0 \leq k\}$ (number of nonzeros $\leq k$)
+    \item $\{(x,t) \in \R^{n+1} : \|x\|_2 \leq t\}$
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+Determine which functions are convex:
+\begin{enumerate}[label=(\alph*)]
+    \item $f(x) = |x|^p$ for $p \geq 1$
+    \item $f(x) = x^3$ on $\R$
+    \item $f(x) = x^3$ on $[0, \infty)$
+    \item $f(x,y) = xy$ on $\{(x,y) : x,y > 0\}$
+    \item $f(X) = \tr(X^{-1})$ on $\S_{++}^n$
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+Show that the following operations preserve convexity of sets:
+\begin{enumerate}[label=(\alph*)]
+    \item Intersection
+    \item Affine transformation
+    \item Cartesian product
+\end{enumerate}
+\end{exercise}
+
+\subsection{Intermediate Problems}
+
+\begin{exercise}[Jensen's Inequality Applications]
+\begin{enumerate}[label=(\alph*)]
+    \item Prove that the arithmetic mean exceeds the geometric mean using Jensen's inequality
+    \item Show that $\log(\tr(e^X)) \geq \tr(X)$ for $X \in \S^n$ using Jensen's inequality
+    \item Prove that the log-sum-exp function is convex
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Separation in Portfolio Theory]
+Consider two portfolio sets:
+\begin{itemize}
+    \item $A = \{x : \mu^T x \geq r_1, \mathbf{1}^T x = 1, x \geq 0\}$
+    \item $B = \{x : \mu^T x \geq r_2, \mathbf{1}^T x = 1, x \geq 0\}$
+\end{itemize}
+where $r_1 < r_2$. Find the separating hyperplane between $A \setminus B$ and $B \setminus A$.
+\end{exercise}
+
+\begin{exercise}[Convex Hulls and Optimization]
+\begin{enumerate}[label=(\alph*)]
+    \item Show that $\conv(S)$ is the intersection of all convex sets containing $S$
+    \item For finite $S = \{x_1, \ldots, x_k\}$, the optimization problem minimize $c^T x$ subject to $x \in \conv(S)$ can be written as an LP
+    \item Formulate this LP explicitly
+\end{enumerate}
+\end{exercise}
+
+\subsection{Theoretical Problems}
+
+\begin{exercise}[Supporting Hyperplane Construction]
+For the convex function $f(x) = \|x\|_2$:
+\begin{enumerate}[label=(\alph*)]
+    \item Find all supporting hyperplanes at $x = 0$
+    \item Find the supporting hyperplane at any $x \neq 0$
+    \item Show that the subdifferential $\partial f(0) = \{g : \|g\|_2 \leq 1\}$
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Strong vs Weak Separation]
+\begin{enumerate}[label=(\alph*)]
+    \item Give an example where weak separation is possible but strong separation fails
+    \item Show that if $A$ is compact, $B$ is closed, and $A \cap B = \emptyset$, then strong separation is possible
+    \item What if both $A$ and $B$ are closed but neither is compact?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Convexity of Optimal Value Functions]
+Consider $p(u) = \inf\{f(x) : g(x) \leq u\}$ where $f$ and $g$ are not necessarily convex.
+\begin{enumerate}[label=(\alph*)]
+    \item Show that $p(u)$ is convex in $u$
+    \item Give an example where $f$ and $g$ are non-convex but $p$ is still convex
+    \item Interpret this result in terms of duality theory
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Recession Cones and Unboundedness]
+For a convex set $C$, define its \textbf{recession cone}:
+\[\operatorname{rec}(C) = \{d : x + td \in C \text{ for all } x \in C \text{ and } t \geq 0\}\]
+
+\begin{enumerate}[label=(\alph*)]
+    \item Show that $\operatorname{rec}(C)$ is a convex cone
+    \item Show that $C$ is bounded if and only if $\operatorname{rec}(C) = \{0\}$
+    \item For the feasible region of an LP, relate $\operatorname{rec}(C)$ to the existence of unbounded optimal solutions
+\end{enumerate}
+\end{exercise}
+
+\section{Further Reading}
+
+\begin{enumerate}
+    \item \textbf{Rockafellar, R.T.} \textit{Convex Analysis}, Chapters 1-18
+    \item \textbf{Boyd, S. \& Vandenberghe, L.} \textit{Convex Optimization}, Chapters 2-3
+    \item \textbf{Bertsekas, D.P.} \textit{Convex Optimization Theory}, Chapters 1-3
+\end{enumerate}
+
+\section{Preparation for Next Lecture}
+
+\textbf{Coming Up: Conjugate Functions and Subdifferentials}
+
+We'll build on today's foundation to introduce:
+
+\begin{enumerate}
+    \item \textbf{Fenchel Conjugate:} The ``natural dual'' of any convex function
+    \item \textbf{Subdifferentials:} Generalized gradients for non-smooth functions
+    \item \textbf{Conjugate Calculus:} Rules for computing conjugates
+    \item \textbf{Moreau's Theorem:} The fundamental duality relationship
+\end{enumerate}
+
+\textbf{Key Questions:}
+\begin{itemize}
+    \item How do we define the ``dual'' of a function that isn't arising from a constrained optimization problem?
+    \item What is the relationship between supporting hyperplanes and gradients?
+    \item How does the Fenchel conjugate generalize Lagrangian duality?
+\end{itemize}
+
+\textbf{Next Time:} We'll see how separation theorems lead naturally to conjugate functions, setting the stage for Fenchel duality theory in Week 3, Lecture 6!
+
+\end{document}
